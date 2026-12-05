@@ -45,6 +45,7 @@
 [ext_resource type="Texture2D" uid="uid://1ofv6hr5yadr" path="res://Assests/Probabilities/Probabilities6.png" id="43_iyamh"]
 [ext_resource type="Texture2D" uid="uid://cx8tlctsoctu8" path="res://Assests/Probabilities/probabilities1.png" id="44_pmbrp"]
 [ext_resource type="Texture2D" uid="uid://dvph6of8ef7ws" path="res://Audio/WashPop_up/HubBg2.png" id="45_86yca"]
+[ext_resource type="Texture2D" uid="uid://b3awxfo3rqqy1" path="res://Audio/New Piskel-1.png.png" id="45_rom08"]
 [ext_resource type="AudioStream" uid="uid://b2ssjl8nlg88u" path="res://Audio/rooftop nap - Breezonic.mp3" id="46_l3y0e"]
 
 [node name="HubScene" type="Node2D" unique_id=1050916516]
@@ -232,7 +233,6 @@ offset_right = 193.0
 offset_bottom = 161.0
 
 [node name="LuckyDraw" type="Sprite2D" parent="." unique_id=1624485129]
-visible = false
 
 [node name="PopUp" type="Sprite2D" parent="LuckyDraw" unique_id=1702131309]
 position = Vector2(163, 94)
@@ -260,10 +260,12 @@ offset_right = 290.0
 offset_bottom = 44.0
 
 [node name="InsectL" type="Label" parent="LuckyDraw" unique_id=1048206696]
-offset_left = 217.0
-offset_top = 64.0
-offset_right = 246.0
-offset_bottom = 87.0
+modulate = Color(0, 0, 0, 1)
+offset_left = 213.0
+offset_top = 77.0
+offset_right = 242.0
+offset_bottom = 100.0
+theme_override_font_sizes/font_size = 4
 
 [node name="star" type="Sprite2D" parent="LuckyDraw" unique_id=1497880216]
 position = Vector2(201, 113)
@@ -278,18 +280,23 @@ position = Vector2(201, 78)
 texture = ExtResource("20_mdlt4")
 
 [node name="StarL" type="Label" parent="LuckyDraw" unique_id=942162392]
-offset_left = 211.0
-offset_top = 104.0
-offset_right = 250.0
-offset_bottom = 127.0
+modulate = Color(0, 0, 0, 1)
+offset_left = 213.0
+offset_top = 113.0
+offset_right = 252.0
+offset_bottom = 136.0
+theme_override_font_sizes/font_size = 4
 
 [node name="CloverL" type="Label" parent="LuckyDraw" unique_id=889103226]
-offset_left = 210.0
-offset_top = 87.0
-offset_right = 250.0
-offset_bottom = 110.0
+modulate = Color(0, 0, 0, 1)
+offset_left = 212.0
+offset_top = 95.0
+offset_right = 252.0
+offset_bottom = 118.0
+theme_override_font_sizes/font_size = 4
 
 [node name="Probabilities" type="Sprite2D" parent="LuckyDraw" unique_id=1133151161]
+visible = false
 
 [node name="Low" type="Sprite2D" parent="LuckyDraw/Probabilities" unique_id=1826297846]
 visible = false
@@ -423,6 +430,11 @@ position = Vector2(119, 98)
 scale = Vector2(0.91999996, 1.1111112)
 texture = ExtResource("44_pmbrp")
 
+[node name="Coin" type="Sprite2D" parent="LuckyDraw" unique_id=276898618]
+position = Vector2(174, 100.000015)
+scale = Vector2(0.46874994, 0.43749994)
+texture = ExtResource("45_rom08")
+
 [node name="Level2" type="Sprite2D" parent="." unique_id=418825805]
 visible = false
 position = Vector2(160, 90)
@@ -456,6 +468,7 @@ stream = ExtResource("46_l3y0e")
 [connection signal="pressed" from="Debt/yes" to="." method="_on_yes_pressed"]
 [connection signal="pressed" from="Debt/No" to="." method="_on_no_pressed"]
 [connection signal="pressed" from="LuckyDraw/ClaimButton" to="." method="_on_claim_button_pressed"]
+[connection signal="pressed" from="LuckyDraw/Close" to="." method="_on_close_pressed"]
 [connection signal="pressed" from="Level2/Ticket" to="." method="_on_ticket_pressed"]
 [connection signal="pressed" from="Level2/Plate" to="." method="_on_plate_pressed"]
 [connection signal="finished" from="AudioStreamPlayer2D" to="." method="_on_audio_stream_player_2d_finished"]

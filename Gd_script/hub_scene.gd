@@ -23,6 +23,14 @@ var phone_accepted: bool = false
 var phone_resolved: bool = false
 var phone_anim_timer: float = 0.0
 
+# Lucky draw card scratching state
+var is_scratching_card: bool = false
+var card_scrub_progress: float = 0.0
+const MAX_CARD_SCRUB: float = 200.0
+var last_card_mouse_pos: Vector2 = Vector2.ZERO
+var card_scratch_completed: bool = false
+var won_prize_amount: int = 200
+
 # Node References matching exact scene tree
 @onready var background: Sprite2D = $Sprite2D
 @onready var coin_label: Label = $CoinLabel
@@ -57,9 +65,31 @@ var phone_anim_timer: float = 0.0
 @onready var odds_label: Label = $WashPop_up/OddsLabel
 @onready var claim_button: TextureButton = $WashPop_up/ClaimButton
 
-# LuckyDraw Node & Children (Adjust path if placed elsewhere in your scene tree)
+# LuckyDraw Node & Children
 @onready var lucky_draw: Sprite2D = $LuckyDraw
-@onready var lucky_draw_card: Sprite2D = $LuckyDraw/Card  # Adjust child name if different in your tree
+@onready var lucky_draw_card: Sprite2D = $LuckyDraw/Card
+@onready var scratch_coin_sprite: Sprite2D = $LuckyDraw/Coin
+@onready var star_l: Label = $LuckyDraw/StarL
+@onready var clover_l: Label = $LuckyDraw/CloverL
+@onready var insect_l: Label = $LuckyDraw/InsectL
+@onready var lucky_draw_claim_button: TextureButton = $LuckyDraw/ClaimButton
+
+# Probability Popup References & Tiers
+@onready var probabilities_node: Node2D = $LuckyDraw/Probabilities
+@onready var low_tier: Node2D = $LuckyDraw/Probabilities/Low
+@onready var very_high_tier: Node2D = $LuckyDraw/Probabilities/VeryHigh
+@onready var high_tier: Node2D = $LuckyDraw/Probabilities/High
+@onready var medium_tier: Node2D = $LuckyDraw/Probabilities/Medium
+
+# --- CALLBACK FUNCTIONS DECLARED BEFORE _ready() ---
+func _on_close_button_pressed() -> void:
+	if current_washing_plate and is_instance_valid(current_washing_plate):
+		current_washing_plate.set_meta("scrub_progress", scrub_progress)
+		current_washing_plate.set_meta("plate_cleaned", plate_cleaned)
+		current_washing_plate.set_meta("plate_texture", dirty_plate.texture)
+		current_washing_plate.visible = true
+	current_washing_plate = null
+	close_wash_popup()
 
 func _ready() -> void:
 	# Initial popups and state setups
@@ -68,8 +98,24 @@ func _ready() -> void:
 	scrubber_sprite.visible = false
 	workspace_plate.visible = false
 	
+	# Keep LuckyDraw, card, coin scratcher, claim button, and probability elements hidden initially
 	if lucky_draw: lucky_draw.visible = false
 	if lucky_draw_card: lucky_draw_card.visible = false
+	if scratch_coin_sprite: scratch_coin_sprite.visible = false
+	if lucky_draw_claim_button: lucky_draw_claim_button.visible = false
+	if probabilities_node: probabilities_node.visible = false
+	
+	for tier in [low_tier, very_high_tier, high_tier, medium_tier]:
+		if tier:
+			tier.visible = false
+			for child in tier.get_children():
+				if child is Node2D:
+					child.visible = false
+	
+	# Setup LuckyDraw payout labels
+	if star_l: star_l.text = "2 Stars: 6767 coins"
+	if clover_l: clover_l.text = "2 Clovers: 200 coins"
+	if insect_l: insect_l.text = "2 Insects: 20 coins"
 	
 	# Start background music automatically and connect finished signal for infinite looping
 	if bgm_player:
@@ -109,6 +155,8 @@ func _ready() -> void:
 		no_l.pressed.connect(_on_no_button_pressed)
 	if invi_button and not invi_button.pressed.is_connected(_on_invi_button_pressed):
 		invi_button.pressed.connect(_on_invi_button_pressed)
+	if lucky_draw_claim_button and not lucky_draw_claim_button.pressed.is_connected(_on_lucky_draw_claim_pressed):
+		lucky_draw_claim_button.pressed.connect(_on_lucky_draw_claim_pressed)
 	
 	update_ui()
 
@@ -145,7 +193,7 @@ func _process(delta: float) -> void:
 	if dragged_plate and is_instance_valid(dragged_plate):
 		dragged_plate.global_position = get_global_mouse_position()
 
-	# Wash popup active scrubbing
+	# Wash popup active scrubbing for plates
 	if wash_popup.visible:
 		var current_mouse_pos = get_global_mouse_position()
 		scrubber_sprite.global_position = current_mouse_pos
@@ -165,6 +213,28 @@ func _process(delta: float) -> void:
 				
 				if scrub_progress >= MAX_SCRUB_PROGRESS:
 					finish_cleaning()
+
+	# Lucky Draw Card Scratching Mechanics with Coin
+	if lucky_draw.visible and is_scratching_card:
+		var current_mouse_pos = get_global_mouse_position()
+		if scratch_coin_sprite:
+			scratch_coin_sprite.global_position = current_mouse_pos
+			
+		var movement_delta = current_mouse_pos.distance_to(last_card_mouse_pos)
+		last_card_mouse_pos = current_mouse_pos
+		
+		if lucky_draw_card and lucky_draw_card.has_meta("card_image"):
+			if scratch_coin_sprite.global_position.distance_to(lucky_draw_card.global_position) < 100.0 and movement_delta > 0.5:
+				card_scrub_progress += movement_delta * 0.8
+				var img: Image = lucky_draw_card.get_meta("card_image")
+				var tex: ImageTexture = lucky_draw_card.get_meta("card_texture")
+				var local_pos = lucky_draw_card.to_local(scratch_coin_sprite.global_position)
+				erase_circle_on_image(img, local_pos + (img.get_size() / 2.0), 18)
+				tex.update(img)
+				lucky_draw_card.texture = tex
+				
+				if card_scrub_progress >= MAX_CARD_SCRUB and not card_scratch_completed:
+					finish_scratching_card()
 
 func erase_circle_on_image(img: Image, center: Vector2, radius: int) -> void:
 	var img_size = img.get_size()
@@ -283,19 +353,89 @@ func _on_yes_button_pressed() -> void:
 		invi_button.visible = true
 
 func _on_invi_button_pressed() -> void:
-	# Hide the invitation letter elements
+	# Hide invitation letter elements
 	if invi_l: invi_l.visible = false
 	if invi_button: invi_button.visible = false
 	
-	# Open the LuckyDraw popup and open/reveal the scratch card inside it
-	if lucky_draw:
-		lucky_draw.visible = true
+	# Open LuckyDraw popup and setup card scratch texture
+	if lucky_draw: lucky_draw.visible = true
 	if lucky_draw_card:
 		lucky_draw_card.visible = true
+		if lucky_draw_card.texture:
+			var base_img = lucky_draw_card.texture.get_image()
+			if base_img:
+				var card_img = base_img.duplicate() as Image
+				card_img.convert(Image.FORMAT_RGBA8)
+				var card_tex = ImageTexture.create_from_image(card_img)
+				lucky_draw_card.set_meta("card_image", card_img)
+				lucky_draw_card.set_meta("card_texture", card_tex)
+				lucky_draw_card.texture = card_tex
+				
+	if scratch_coin_sprite:
+		scratch_coin_sprite.visible = true
+		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
+	is_scratching_card = true
+	card_scratch_completed = false
+	card_scrub_progress = 0.0
+	last_card_mouse_pos = get_global_mouse_position()
+
+func finish_scratching_card() -> void:
+	card_scratch_completed = true
+	is_scratching_card = false
+	
+	if scratch_coin_sprite:
+		scratch_coin_sprite.visible = false
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	
+	# Show the probabilities popup container and turn on the High tier group
+	if probabilities_node:
+		probabilities_node.visible = true
+	if high_tier:
+		high_tier.visible = true
+		var sprite_list = []
+		for child in high_tier.get_children():
+			if child is Node2D:
+				child.visible = false
+				sprite_list.append(child)
+				
+		if sprite_list.size() >= 2:
+			sprite_list.shuffle()
+			# Reveal 2 matching sprites from the High tier group to award the 200 coins
+			sprite_list[0].visible = true
+			sprite_list[1].visible = true
+				
+	won_prize_amount = 200 # Clover matching reward payout
+		
+	if lucky_draw_claim_button:
+		lucky_draw_claim_button.visible = true
+
+func _on_lucky_draw_claim_pressed() -> void:
+	coins += won_prize_amount
+	update_ui()
+	
+	if lucky_draw:
+		lucky_draw.visible = false
+	if lucky_draw_card:
+		lucky_draw_card.visible = false
+	if lucky_draw_claim_button:
+		lucky_draw_claim_button.visible = false
+	if probabilities_node:
+		probabilities_node.visible = false
+		
+	for tier in [low_tier, very_high_tier, high_tier, medium_tier]:
+		if tier:
+			tier.visible = false
+			for child in tier.get_children():
+				if child is Node2D:
+					child.visible = false
+		
+	for p in desk_plates:
+		if is_instance_valid(p):
+			p.visible = true
 
 # --- LEVEL 1 PLATE BUYING ---
 func _on_buy_plate_pressed() -> void:
-	if phone_accepted or wash_popup.visible or phone_resolved:
+	if phone_accepted or wash_popup.visible or phone_resolved or lucky_draw.visible:
 		return
 		
 	if coins >= 1:
@@ -324,15 +464,16 @@ func spawn_plate_instance() -> void:
 	new_plate.set_meta("is_cracked", (randf() * 100.0) > 90.0)
 	desk_plates.append(new_plate)
 
-# --- MOUSE INPUTS FOR DESK ---
+# --- MOUSE INPUTS FOR DESK & CARDS ---
 func _unhandled_input(event: InputEvent) -> void:
-	if phone_accepted:
+	if phone_accepted and not lucky_draw.visible:
 		return
 
 	if event is InputEventMouseButton and event.pressed:
 		var mouse_pos = get_global_mouse_position()
 		
-		if event.button_index == MOUSE_BUTTON_LEFT and not dragged_plate and not wash_popup.visible:
+		# Wash popup interaction for plates
+		if event.button_index == MOUSE_BUTTON_LEFT and not dragged_plate and not wash_popup.visible and not lucky_draw.visible:
 			for plate in desk_plates:
 				if is_instance_valid(plate) and plate.visible:
 					if plate.get_rect().has_point(plate.to_local(mouse_pos)):
@@ -375,7 +516,7 @@ func _unhandled_input(event: InputEvent) -> void:
 								p.visible = false
 						break
 
-		elif event.button_index == MOUSE_BUTTON_RIGHT and not wash_popup.visible:
+		elif event.button_index == MOUSE_BUTTON_RIGHT and not wash_popup.visible and not lucky_draw.visible:
 			if dragged_plate:
 				dragged_plate = null
 			else:
@@ -409,15 +550,6 @@ func _on_claim_button_pressed() -> void:
 	if current_washing_plate and is_instance_valid(current_washing_plate):
 		desk_plates.erase(current_washing_plate)
 		current_washing_plate.queue_free()
-	current_washing_plate = null
-	close_wash_popup()
-
-func _on_close_button_pressed() -> void:
-	if current_washing_plate and is_instance_valid(current_washing_plate):
-		current_washing_plate.set_meta("scrub_progress", scrub_progress)
-		current_washing_plate.set_meta("plate_cleaned", plate_cleaned)
-		current_washing_plate.set_meta("plate_texture", dirty_plate.texture)
-		current_washing_plate.visible = true
 	current_washing_plate = null
 	close_wash_popup()
 
