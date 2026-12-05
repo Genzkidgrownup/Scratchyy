@@ -47,6 +47,7 @@
 [ext_resource type="Texture2D" uid="uid://dvph6of8ef7ws" path="res://Assests/WashPop_up/HubBg2.png" id="45_86yca"]
 [ext_resource type="Texture2D" uid="uid://b3awxfo3rqqy1" path="res://Audio/New Piskel-1.png.png" id="45_rom08"]
 [ext_resource type="AudioStream" uid="uid://b2ssjl8nlg88u" path="res://Audio/rooftop nap - Breezonic.mp3" id="46_l3y0e"]
+[ext_resource type="Texture2D" uid="uid://ywobdg0uenwt" path="res://Assests/Menu_frames/Frames/Frame 11/New Piskel-1.png (2).png" id="48_5ahak"]
 
 [node name="HubScene" type="Node2D" unique_id=1050916516]
 script = ExtResource("1_a7d4n")
@@ -466,6 +467,11 @@ offset_bottom = -15.0
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1192947236]
 stream = ExtResource("46_l3y0e")
 
+[node name="End" type="Sprite2D" parent="." unique_id=1636628926]
+visible = false
+position = Vector2(161, 90)
+texture = ExtResource("48_5ahak")
+
 [connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="WashPop_up/CloseButton" to="." method="_on_close_button_pressed"]
 [connection signal="pressed" from="Phone/AcceptButton" to="." method="_on_accept_button_pressed"]
@@ -477,7 +483,7 @@ stream = ExtResource("46_l3y0e")
 [connection signal="pressed" from="Debt/yes" to="." method="_on_yes_pressed"]
 [connection signal="pressed" from="Debt/No" to="." method="_on_no_pressed"]
 [connection signal="pressed" from="LuckyDraw/ClaimButton" to="." method="_on_lucky_draw_claim_pressed"]
-[connection signal="pressed" from="LuckyDraw/Close" to="." method="_on_close_pressed"]
+[connection signal="pressed" from="LuckyDraw/Close" to="." method="_on_lucky_draw_close_pressed"]
 [connection signal="pressed" from="Level2/Ticket" to="." method="_on_ticket_pressed"]
 [connection signal="pressed" from="Level2/Plate" to="." method="_on_plate_pressed"]
 [connection signal="finished" from="AudioStreamPlayer2D" to="." method="_on_audio_stream_player_2d_finished"]

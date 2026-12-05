@@ -50,6 +50,9 @@ var original_card_texture: Texture2D = null
 @onready var workspace_plate: Sprite2D = $workspace_plate
 @onready var bgm_player: AudioStreamPlayer2D = $AudioStreamPlayer2D
 
+# End Screen Node Reference
+@onready var end_screen: Sprite2D = $End
+
 # Level 2 Node & Exact Buttons (Under HubScene/Level2)
 @onready var level_two_node: Node2D = $Level2
 @onready var level2_plate_button: Button = $Level2/Plate
@@ -88,6 +91,7 @@ var original_card_texture: Texture2D = null
 @onready var clover_l: Label = $LuckyDraw/CloverL
 @onready var insect_l: Label = $LuckyDraw/InsectL
 @onready var lucky_draw_claim_button: TextureButton = $LuckyDraw/ClaimButton
+@onready var lucky_draw_close_button: Button = $LuckyDraw/CloseButton
 
 # Probability Popup References & Tiers
 @onready var probabilities_node: Node2D = $LuckyDraw/Probabilities
@@ -124,8 +128,11 @@ func _ready() -> void:
 	if wash_popup: wash_popup.z_index = 600
 	if lucky_draw: lucky_draw.z_index = 700
 	if debt_popup: debt_popup.z_index = 800
+	if end_screen: end_screen.z_index = 900 # Highest layer so it covers everything
 
 	wash_popup.visible = false
+	if end_screen: end_screen.visible = false
+	
 	scrubber_sprite.z_index = 100
 	scrubber_sprite.visible = false
 	workspace_plate.visible = false
@@ -134,6 +141,7 @@ func _ready() -> void:
 	if lucky_draw_card: lucky_draw_card.visible = false
 	if scratch_coin_sprite: scratch_coin_sprite.visible = false
 	if lucky_draw_claim_button: lucky_draw_claim_button.visible = false
+	if lucky_draw_close_button: lucky_draw_close_button.visible = false
 	if probabilities_node: probabilities_node.visible = false
 	
 	if level_two_node: level_two_node.visible = false
@@ -194,6 +202,8 @@ func _ready() -> void:
 		invi_button.pressed.connect(_on_invi_button_pressed)
 	if lucky_draw_claim_button and not lucky_draw_claim_button.pressed.is_connected(_on_lucky_draw_claim_pressed):
 		lucky_draw_claim_button.pressed.connect(_on_lucky_draw_claim_pressed)
+	if lucky_draw_close_button and not lucky_draw_close_button.pressed.is_connected(_on_lucky_draw_close_pressed):
+		lucky_draw_close_button.pressed.connect(_on_lucky_draw_close_pressed)
 	if choice_yes_button and not choice_yes_button.pressed.is_connected(_on_letter_yes_pressed):
 		choice_yes_button.pressed.connect(_on_letter_yes_pressed)
 	if choice_no_button and not choice_no_button.pressed.is_connected(_on_letter_no_pressed):
@@ -337,18 +347,31 @@ func _on_letter_yes_pressed() -> void:
 				
 			if buy_plate_button:
 				buy_plate_button.visible = false
+				
+		update_ui()
+		if debt_popup:
+			debt_popup.visible = false
+		if debt_x2_label:
+			debt_x2_label.visible = false
+			debt_x2_label.hide()
+		if debt_label:
+			debt_label.visible = true
 	else:
-		pass
+		# Level 2 debt paid successfully — Show End screen for 10 seconds, then quit
+		if debt_popup:
+			debt_popup.visible = false
+		if debt_label:
+			debt_label.visible = false
+			
+		if end_screen:
+			end_screen.visible = true
+			end_screen.show()
+			
+		update_ui()
 		
-	update_ui()
-	
-	if debt_popup:
-		debt_popup.visible = false
-	if debt_x2_label:
-		debt_x2_label.visible = false
-		debt_x2_label.hide()
-	if debt_label:
-		debt_label.visible = true
+		# Wait for 10 seconds, then shutdown the game demo
+		await get_tree().create_timer(10.0).timeout
+		get_tree().quit()
 
 func _on_letter_no_pressed() -> void:
 	get_tree().reload_current_scene()
@@ -492,6 +515,12 @@ func open_lucky_draw_popup() -> void:
 	card_scratch_completed = false
 	card_scrub_progress = 0.0
 	last_card_mouse_pos = get_global_mouse_position()
+	
+	if lucky_draw_close_button:
+		lucky_draw_close_button.visible = true
+
+	if bgm_player and not bgm_player.playing:
+		bgm_player.play()
 
 func finish_scratching_card() -> void:
 	card_scratch_completed = true
@@ -504,7 +533,6 @@ func finish_scratching_card() -> void:
 	if probabilities_node:
 		probabilities_node.visible = true
 		
-	# Hide all probability tiers and children first
 	for tier in [low_tier, medium_tier, high_tier, very_high_tier]:
 		if tier:
 			tier.visible = false
@@ -514,17 +542,11 @@ func finish_scratching_card() -> void:
 					
 	var selected_tier = null
 	
-	# Guaranteed win for the very first narrative ticket scratch after letter acceptance
 	if is_first_invitation_scratch:
 		is_first_invitation_scratch = false
 		selected_tier = high_tier
 		won_prize_amount = 200
 	else:
-		# Weighted Probability Roll & Exact Payouts:
-		# VeryHigh (0.5%): 6767 coins
-		# High / Clover (15%): 200 coins
-		# Medium / Insects (30%): 30 coins
-		# Low (50%): 0 coins
 		var roll = randf() * 100.0
 		
 		if roll < 0.5:
@@ -556,6 +578,16 @@ func finish_scratching_card() -> void:
 func _on_lucky_draw_claim_pressed() -> void:
 	coins += won_prize_amount
 	update_ui()
+	close_lucky_draw_popup()
+
+func _on_lucky_draw_close_pressed() -> void:
+	close_lucky_draw_popup()
+
+func close_lucky_draw_popup() -> void:
+	is_scratching_card = false
+	if scratch_coin_sprite:
+		scratch_coin_sprite.visible = false
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	
 	if lucky_draw:
 		lucky_draw.visible = false
@@ -563,6 +595,8 @@ func _on_lucky_draw_claim_pressed() -> void:
 		lucky_draw_card.visible = false
 	if lucky_draw_claim_button:
 		lucky_draw_claim_button.visible = false
+	if lucky_draw_close_button:
+		lucky_draw_close_button.visible = false
 	if probabilities_node:
 		probabilities_node.visible = false
 		
@@ -579,6 +613,9 @@ func _on_lucky_draw_claim_pressed() -> void:
 	for c in desk_cards:
 		if is_instance_valid(c):
 			c.visible = true
+
+	if bgm_player and not bgm_player.playing:
+		bgm_player.play()
 
 # --- LEVEL 1 & 2 PLATE BUYING ---
 func _on_buy_plate_pressed() -> void:
@@ -765,3 +802,6 @@ func close_wash_popup() -> void:
 	for c in desk_cards:
 		if is_instance_valid(c):
 			c.visible = true
+
+	if bgm_player and not bgm_player.playing:
+		bgm_player.play()
