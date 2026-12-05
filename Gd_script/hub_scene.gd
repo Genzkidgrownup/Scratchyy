@@ -5,8 +5,12 @@ var debt: int = 300
 var time_remaining: float = 120.0
 var current_level: int = 1
 
-# Multiple plate tracking on desk
+# Track if this is the very first letter-accepted ticket scratch to guarantee a win
+var is_first_invitation_scratch: bool = true
+
+# Multiple plate & card tracking on desk
 var desk_plates: Array[Sprite2D] = []
+var desk_cards: Array[Sprite2D] = []
 var dragged_plate: Sprite2D = null
 var current_washing_plate: Sprite2D = null
 
@@ -30,8 +34,11 @@ var card_scrub_progress: float = 0.0
 const MAX_CARD_SCRUB: float = 200.0
 var last_card_mouse_pos: Vector2 = Vector2.ZERO
 var card_scratch_completed: bool = false
-var won_prize_amount: int = 200
+var won_prize_amount: int = 0
 var timer_expired: bool = false
+
+# Clean base texture reference to reset cards freshly every time
+var original_card_texture: Texture2D = null
 
 # Node References matching exact scene tree
 @onready var background: Sprite2D = $Sprite2D
@@ -107,7 +114,9 @@ func _on_close_button_pressed() -> void:
 	close_wash_popup()
 
 func _ready() -> void:
-	# Force high Z-index on UI labels and popups so they stay visible on top of backgrounds
+	if lucky_draw_card and lucky_draw_card.texture:
+		original_card_texture = lucky_draw_card.texture
+
 	if coin_label: coin_label.z_index = 500
 	if debt_label: debt_label.z_index = 500
 	if timer_label: timer_label.z_index = 500
@@ -127,7 +136,6 @@ func _ready() -> void:
 	if lucky_draw_claim_button: lucky_draw_claim_button.visible = false
 	if probabilities_node: probabilities_node.visible = false
 	
-	# Initial Level 2 hidden states
 	if level_two_node: level_two_node.visible = false
 	if level2_plate_button: level2_plate_button.visible = false
 	if level2_ticket_button: level2_ticket_button.visible = false
@@ -147,7 +155,7 @@ func _ready() -> void:
 	
 	if star_l: star_l.text = "2 Stars: 6767 coins"
 	if clover_l: clover_l.text = "2 Clovers: 200 coins"
-	if insect_l: insect_l.text = "2 Insects: 20 coins"
+	if insect_l: insect_l.text = "2 Insects: 30 coins"
 	
 	if bgm_player:
 		if not bgm_player.finished.is_connected(_on_bgm_finished):
@@ -191,11 +199,10 @@ func _ready() -> void:
 	if choice_no_button and not choice_no_button.pressed.is_connected(_on_letter_no_pressed):
 		choice_no_button.pressed.connect(_on_letter_no_pressed)
 		
-	# Connect Level 2 plate and ticket buttons to their respective handlers
 	if level2_plate_button and not level2_plate_button.pressed.is_connected(_on_buy_plate_pressed):
 		level2_plate_button.pressed.connect(_on_buy_plate_pressed)
-	if level2_ticket_button and not level2_ticket_button.pressed.is_connected(_on_invi_button_pressed):
-		level2_ticket_button.pressed.connect(_on_invi_button_pressed)
+	if level2_ticket_button and not level2_ticket_button.pressed.is_connected(_on_spawn_desk_card):
+		level2_ticket_button.pressed.connect(_on_spawn_desk_card)
 	
 	update_ui()
 
@@ -296,7 +303,6 @@ func handle_timer_expiration() -> void:
 		debt_popup.visible = true
 		debt_popup.show()
 		
-	# Show x2 label when timer runs out in Level 2
 	if debt_x2_label:
 		if current_level == 2:
 			debt_x2_label.visible = true
@@ -314,11 +320,10 @@ func _on_letter_yes_pressed() -> void:
 	
 	if current_level == 1:
 		debt = 600
-		time_remaining = 90.0 # 1 minute 30 seconds
+		time_remaining = 90.0
 		timer_expired = false
 		current_level = 2
 		
-		# If user accepted the phone call, activate Level 2 container, background, and buttons
 		if phone_accepted:
 			if level_two_node:
 				level_two_node.visible = true
@@ -333,7 +338,6 @@ func _on_letter_yes_pressed() -> void:
 			if buy_plate_button:
 				buy_plate_button.visible = false
 	else:
-		# Level 2 debt paid successfully — Final ending transition/sequence
 		pass
 		
 	update_ui()
@@ -386,6 +390,9 @@ func _on_accept_button_pressed() -> void:
 	for p in desk_plates:
 		if is_instance_valid(p):
 			p.visible = false
+	for c in desk_cards:
+		if is_instance_valid(c):
+			c.visible = false
 			
 	await get_tree().create_timer(2.5).timeout
 	
@@ -414,7 +421,7 @@ func _on_no_button_pressed() -> void:
 	
 	if accept_button: accept_button.visible = false
 	if phone_call: phone_call.visible = false
-	if pickup_call: pickup_call.visible = false
+	if pickup_call: phone_call.visible = false
 	if phone_c: phone_c.visible = false
 	if user_c: user_c.visible = false
 	if phone_l: phone_l.visible = false
@@ -426,6 +433,9 @@ func _on_no_button_pressed() -> void:
 	for p in desk_plates:
 		if is_instance_valid(p):
 			p.visible = true
+	for c in desk_cards:
+		if is_instance_valid(c):
+			c.visible = true
 			
 	if bgm_player and not bgm_player.playing:
 		bgm_player.play()
@@ -457,12 +467,16 @@ func _on_yes_button_pressed() -> void:
 func _on_invi_button_pressed() -> void:
 	if invi_l: invi_l.visible = false
 	if invi_button: invi_button.visible = false
-	
+	open_lucky_draw_popup()
+
+func open_lucky_draw_popup() -> void:
 	if lucky_draw: lucky_draw.visible = true
 	if lucky_draw_card:
 		lucky_draw_card.visible = true
-		if lucky_draw_card.texture:
-			var base_img = lucky_draw_card.texture.get_image()
+		
+		var source_tex = original_card_texture if original_card_texture else lucky_draw_card.texture
+		if source_tex:
+			var base_img = source_tex.get_image()
 			if base_img:
 				var card_img = base_img.duplicate() as Image
 				card_img.convert(Image.FORMAT_RGBA8)
@@ -489,20 +503,52 @@ func finish_scratching_card() -> void:
 	
 	if probabilities_node:
 		probabilities_node.visible = true
-	if high_tier:
-		high_tier.visible = true
-		var sprite_list = []
-		for child in high_tier.get_children():
+		
+	# Hide all probability tiers and children first
+	for tier in [low_tier, medium_tier, high_tier, very_high_tier]:
+		if tier:
+			tier.visible = false
+			for child in tier.get_children():
+				if child is Node2D:
+					child.visible = false
+					
+	var selected_tier = null
+	
+	# Guaranteed win for the very first narrative ticket scratch after letter acceptance
+	if is_first_invitation_scratch:
+		is_first_invitation_scratch = false
+		selected_tier = high_tier
+		won_prize_amount = 200
+	else:
+		# Weighted Probability Roll & Exact Payouts:
+		# VeryHigh (0.5%): 6767 coins
+		# High / Clover (15%): 200 coins
+		# Medium / Insects (30%): 30 coins
+		# Low (50%): 0 coins
+		var roll = randf() * 100.0
+		
+		if roll < 0.5:
+			selected_tier = very_high_tier
+			won_prize_amount = 6767
+		elif roll < 15.5:
+			selected_tier = high_tier
+			won_prize_amount = 200
+		elif roll < 45.5:
+			selected_tier = medium_tier
+			won_prize_amount = 30
+		else:
+			selected_tier = low_tier
+			won_prize_amount = 0
+		
+	if selected_tier:
+		selected_tier.visible = true
+		var children = []
+		for child in selected_tier.get_children():
 			if child is Node2D:
-				child.visible = false
-				sprite_list.append(child)
-				
-		if sprite_list.size() >= 2:
-			sprite_list.shuffle()
-			sprite_list[0].visible = true
-			sprite_list[1].visible = true
-				
-	won_prize_amount = 200
+				children.append(child)
+		if children.size() > 0:
+			children.shuffle()
+			children[0].visible = true
 		
 	if lucky_draw_claim_button:
 		lucky_draw_claim_button.visible = true
@@ -530,6 +576,9 @@ func _on_lucky_draw_claim_pressed() -> void:
 	for p in desk_plates:
 		if is_instance_valid(p):
 			p.visible = true
+	for c in desk_cards:
+		if is_instance_valid(c):
+			c.visible = true
 
 # --- LEVEL 1 & 2 PLATE BUYING ---
 func _on_buy_plate_pressed() -> void:
@@ -562,12 +611,58 @@ func spawn_plate_instance() -> void:
 	new_plate.set_meta("is_cracked", (randf() * 100.0) > 90.0)
 	desk_plates.append(new_plate)
 
+# --- LEVEL 2 SMALL TICKET CARD SPAWNING ---
+func _on_spawn_desk_card() -> void:
+	if wash_popup.visible or lucky_draw.visible:
+		return
+		
+	if coins >= 10:
+		coins -= 10
+		update_ui()
+		spawn_card_instance()
+
+func spawn_card_instance() -> void:
+	if not lucky_draw_card:
+		return
+		
+	var new_card = lucky_draw_card.duplicate() as Sprite2D
+	add_child(new_card)
+	new_card.visible = true
+	new_card.global_position = get_viewport_rect().size / 2
+	new_card.scale = Vector2(0.2, 0.2)
+	
+	var source_tex = original_card_texture if original_card_texture else lucky_draw_card.texture
+	if source_tex:
+		var base_image = source_tex.get_image()
+		if base_image:
+			var card_img = base_image.duplicate() as Image
+			card_img.convert(Image.FORMAT_RGBA8)
+			var card_tex = ImageTexture.create_from_image(card_img)
+			new_card.set_meta("card_image", card_img)
+			new_card.set_meta("card_texture", card_tex)
+			new_card.texture = card_tex
+			
+	desk_cards.append(new_card)
+
 # --- MOUSE INPUTS FOR DESK & CARDS ---
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		var mouse_pos = get_global_mouse_position()
 		
 		if event.button_index == MOUSE_BUTTON_LEFT and not dragged_plate and not wash_popup.visible and not lucky_draw.visible:
+			var clicked_card = null
+			for card in desk_cards:
+				if is_instance_valid(card) and card.visible:
+					if card.get_rect().has_point(card.to_local(mouse_pos)):
+						clicked_card = card
+						break
+			
+			if clicked_card:
+				desk_cards.erase(clicked_card)
+				clicked_card.queue_free()
+				open_lucky_draw_popup()
+				return
+				
 			for plate in desk_plates:
 				if is_instance_valid(plate) and plate.visible:
 					if plate.get_rect().has_point(plate.to_local(mouse_pos)):
@@ -608,6 +703,9 @@ func _unhandled_input(event: InputEvent) -> void:
 						for p in desk_plates:
 							if is_instance_valid(p) and p != current_washing_plate:
 								p.visible = false
+						for c in desk_cards:
+							if is_instance_valid(c):
+								c.visible = false
 						break
 
 		elif event.button_index == MOUSE_BUTTON_RIGHT and not wash_popup.visible and not lucky_draw.visible:
@@ -619,6 +717,12 @@ func _unhandled_input(event: InputEvent) -> void:
 						if plate.get_rect().has_point(plate.to_local(mouse_pos)):
 							dragged_plate = plate
 							break
+				if not dragged_plate:
+					for card in desk_cards:
+						if is_instance_valid(card) and card.visible:
+							if card.get_rect().has_point(card.to_local(mouse_pos)):
+								dragged_plate = card
+								break
 
 func finish_cleaning() -> void:
 	plate_cleaned = true
@@ -658,3 +762,6 @@ func close_wash_popup() -> void:
 	for p in desk_plates:
 		if is_instance_valid(p):
 			p.visible = true
+	for c in desk_cards:
+		if is_instance_valid(c):
+			c.visible = true
