@@ -476,7 +476,7 @@ stream = ExtResource("46_l3y0e")
 [connection signal="finished" from="Phone/Ring" to="." method="_on_ring_finished"]
 [connection signal="pressed" from="Debt/yes" to="." method="_on_yes_pressed"]
 [connection signal="pressed" from="Debt/No" to="." method="_on_no_pressed"]
-[connection signal="pressed" from="LuckyDraw/ClaimButton" to="." method="_on_claim_button_pressed"]
+[connection signal="pressed" from="LuckyDraw/ClaimButton" to="." method="_on_lucky_draw_claim_pressed"]
 [connection signal="pressed" from="LuckyDraw/Close" to="." method="_on_close_pressed"]
 [connection signal="pressed" from="Level2/Ticket" to="." method="_on_ticket_pressed"]
 [connection signal="pressed" from="Level2/Plate" to="." method="_on_plate_pressed"]
