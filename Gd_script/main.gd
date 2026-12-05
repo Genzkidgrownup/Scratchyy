@@ -20,6 +20,6 @@ func _on_button_pressed() -> void:
 	tween.tween_property(fade_rect, "modulate:a", 1.0, 0.5)
 	await tween.finished
 	
-	var err = get_tree().change_scene_to_file("res://hub_scene.tscn")
+	var err = get_tree().change_scene_to_file("res://Scene/hub_scene.tscn")
 	if err != OK:
 		print("Failed to change scene! Error code: ", err)

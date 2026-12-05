@@ -1,57 +1,57 @@
 [gd_scene format=3 uid="uid://6tsw6u4pdiwi"]
 
 [ext_resource type="Script" uid="uid://vpvxjpx3qp0d" path="res://Gd_script/main.gd" id="1_6njx3"]
-[ext_resource type="Texture2D" uid="uid://dn8tjdcmp4wow" path="res://Menu_frames/Frames/Frame 1/New Piskel-1.png.png" id="2_0y2cb"]
-[ext_resource type="Texture2D" uid="uid://cfjxs52q3ece8" path="res://Menu_frames/Frames/Frame 2/New Piskel-2.png.png" id="3_2ix4a"]
-[ext_resource type="Texture2D" uid="uid://cqgjowrgcw0lh" path="res://Menu_frames/Frames/Frame 3/New Piskel-3.png.png" id="4_p2wc2"]
-[ext_resource type="Texture2D" uid="uid://r1b7gbk2sr2" path="res://Menu_frames/Frames/Frame 4/New Piskel-4.png.png" id="5_jbas8"]
-[ext_resource type="Texture2D" uid="uid://dwcjj7xabt411" path="res://Menu_frames/Frames/Frame 5/New Piskel-4.png-1.png.png" id="6_p4j74"]
-[ext_resource type="Texture2D" uid="uid://c6a4860vvi5ph" path="res://Menu_frames/Frames/Frame 7/New Piskel-4.png-3.png.png" id="7_hiice"]
-[ext_resource type="Texture2D" uid="uid://lspdwjlstdty" path="res://Menu_frames/Frames/Frame 6/New Piskel-4.png-2.png.png" id="8_sor6r"]
-[ext_resource type="Texture2D" uid="uid://bqg6mvb7n0550" path="res://Menu_frames/Frames/Frame 8/New Piskel-4.png-4.png.png" id="9_pqe63"]
-[ext_resource type="Texture2D" uid="uid://drnbo7d2damm6" path="res://Menu_frames/Frames/Frame 11/New Piskel-4.png-7.png.png" id="10_aam5o"]
-[ext_resource type="Texture2D" uid="uid://darvxkqfyo4u0" path="res://Menu_frames/Frames/Frame 10/New Piskel-4.png-6.png.png" id="11_nyb1q"]
-[ext_resource type="Texture2D" uid="uid://c8r53frrvb1rd" path="res://Menu_frames/Frames/Frame 9/New Piskel-4.png-5.png.png" id="12_xw8bv"]
+[ext_resource type="Texture2D" uid="uid://dn8tjdcmp4wow" path="res://Assests/Bug/Menu_frames/Frames/Frame 1/New Piskel-1.png.png" id="2_6njx3"]
+[ext_resource type="Texture2D" uid="uid://cfjxs52q3ece8" path="res://Assests/Bug/Menu_frames/Frames/Frame 2/New Piskel-2.png.png" id="3_0y2cb"]
+[ext_resource type="Texture2D" uid="uid://cqgjowrgcw0lh" path="res://Assests/Bug/Menu_frames/Frames/Frame 3/New Piskel-3.png.png" id="4_2ix4a"]
+[ext_resource type="Texture2D" uid="uid://r1b7gbk2sr2" path="res://Assests/Bug/Menu_frames/Frames/Frame 4/New Piskel-4.png.png" id="5_p2wc2"]
+[ext_resource type="Texture2D" uid="uid://dwcjj7xabt411" path="res://Assests/Bug/Menu_frames/Frames/Frame 5/New Piskel-4.png-1.png.png" id="6_jbas8"]
+[ext_resource type="Texture2D" uid="uid://c6a4860vvi5ph" path="res://Assests/Bug/Menu_frames/Frames/Frame 7/New Piskel-4.png-3.png.png" id="7_p4j74"]
+[ext_resource type="Texture2D" uid="uid://lspdwjlstdty" path="res://Assests/Bug/Menu_frames/Frames/Frame 6/New Piskel-4.png-2.png.png" id="8_hiice"]
+[ext_resource type="Texture2D" uid="uid://bqg6mvb7n0550" path="res://Assests/Bug/Menu_frames/Frames/Frame 8/New Piskel-4.png-4.png.png" id="9_sor6r"]
+[ext_resource type="Texture2D" uid="uid://drnbo7d2damm6" path="res://Assests/Bug/Menu_frames/Frames/Frame 11/New Piskel-4.png-7.png.png" id="10_pqe63"]
+[ext_resource type="Texture2D" uid="uid://darvxkqfyo4u0" path="res://Assests/Bug/Menu_frames/Frames/Frame 10/New Piskel-4.png-6.png.png" id="11_aam5o"]
+[ext_resource type="Texture2D" uid="uid://c8r53frrvb1rd" path="res://Assests/Bug/Menu_frames/Frames/Frame 9/New Piskel-4.png-5.png.png" id="12_nyb1q"]
 [ext_resource type="Script" uid="uid://doboitx3va5o1" path="res://Gd_script/animated_sprite_2d.gd" id="13_wimqa"]
-[ext_resource type="Texture2D" uid="uid://sckcsq06r7n0" path="res://Menu_frames/Frames/Frame 11/Button5.png" id="14_t372l"]
-[ext_resource type="Texture2D" uid="uid://calc6dq31h2c6" path="res://Menu_frames/Frames/Frame 11/Button4.png" id="15_uctnp"]
-[ext_resource type="Texture2D" uid="uid://ded861ie6h1x8" path="res://Menu_frames/Frames/Frame 11/Gamelogo.png" id="16_m37ut"]
+[ext_resource type="Texture2D" uid="uid://sckcsq06r7n0" path="res://Assests/Bug/Menu_frames/Frames/Frame 11/Button5.png" id="14_xw8bv"]
+[ext_resource type="Texture2D" uid="uid://calc6dq31h2c6" path="res://Assests/Bug/Menu_frames/Frames/Frame 11/Button4.png" id="15_wimqa"]
+[ext_resource type="Texture2D" uid="uid://ded861ie6h1x8" path="res://Assests/Bug/Menu_frames/Frames/Frame 11/Gamelogo.png" id="16_t372l"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_gwwm0"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("2_0y2cb")
+"texture": ExtResource("2_6njx3")
 }, {
 "duration": 1.0,
-"texture": ExtResource("3_2ix4a")
+"texture": ExtResource("3_0y2cb")
 }, {
 "duration": 1.0,
-"texture": ExtResource("4_p2wc2")
+"texture": ExtResource("4_2ix4a")
 }, {
 "duration": 1.0,
-"texture": ExtResource("5_jbas8")
+"texture": ExtResource("5_p2wc2")
 }, {
 "duration": 1.0,
-"texture": ExtResource("6_p4j74")
+"texture": ExtResource("6_jbas8")
 }, {
 "duration": 1.0,
-"texture": ExtResource("7_hiice")
+"texture": ExtResource("7_p4j74")
 }, {
 "duration": 1.0,
-"texture": ExtResource("8_sor6r")
+"texture": ExtResource("8_hiice")
 }, {
 "duration": 1.0,
-"texture": ExtResource("9_pqe63")
+"texture": ExtResource("9_sor6r")
 }, {
 "duration": 1.0,
-"texture": ExtResource("10_aam5o")
+"texture": ExtResource("10_pqe63")
 }, {
 "duration": 1.0,
-"texture": ExtResource("11_nyb1q")
+"texture": ExtResource("11_aam5o")
 }, {
 "duration": 1.0,
-"texture": ExtResource("12_xw8bv")
+"texture": ExtResource("12_nyb1q")
 }],
 "loop": 1,
 "name": &"default",
@@ -72,12 +72,12 @@ offset_left = 130.0
 offset_top = 88.0
 offset_right = 194.0
 offset_bottom = 122.0
-texture_normal = ExtResource("14_t372l")
-texture_pressed = ExtResource("15_uctnp")
+texture_normal = ExtResource("14_xw8bv")
+texture_pressed = ExtResource("15_wimqa")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=698442839]
 position = Vector2(161.5, 65)
 scale = Vector2(0.48148152, 0.632353)
-texture = ExtResource("16_m37ut")
+texture = ExtResource("16_t372l")
 
 [connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
