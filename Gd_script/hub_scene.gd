@@ -3,6 +3,7 @@ extends Node2D
 var coins: int = 5
 var debt: int = 300
 var time_remaining: float = 120.0
+var current_level: int = 1
 
 # Multiple plate tracking on desk
 var desk_plates: Array[Sprite2D] = []
@@ -34,12 +35,18 @@ var timer_expired: bool = false
 
 # Node References matching exact scene tree
 @onready var background: Sprite2D = $Sprite2D
+@export var level2_background_texture: Texture2D
 @onready var coin_label: Label = $CoinLabel
 @onready var debt_label: Label = $DebtLabel
 @onready var timer_label: Label = $TimerLabel
 @onready var buy_plate_button: Button = $Button
 @onready var workspace_plate: Sprite2D = $workspace_plate
 @onready var bgm_player: AudioStreamPlayer2D = $AudioStreamPlayer2D
+
+# Level 2 Node & Exact Buttons (Under HubScene/Level2)
+@onready var level_two_node: Node2D = $Level2
+@onready var level2_plate_button: Button = $Level2/Plate
+@onready var level2_ticket_button: Button = $Level2/Ticket
 
 # Phone Node & Children
 @onready var phone: Sprite2D = $Phone
@@ -82,11 +89,12 @@ var timer_expired: bool = false
 @onready var high_tier: Node2D = $LuckyDraw/Probabilities/High
 @onready var medium_tier: Node2D = $LuckyDraw/Probabilities/Medium
 
-# End-of-Timer Debt Node & Children (Matching your exact scene tree)
+# End-of-Timer Debt Node & Children (Including x2 Label)
 @onready var debt_popup: Node2D = $Debt
 @onready var letter_sprite: Sprite2D = $Debt/letter
 @onready var choice_yes_button: Button = $Debt/yes
 @onready var choice_no_button: Button = $Debt/No
+@onready var debt_x2_label: Control = $Debt/x2
 
 # --- CALLBACK FUNCTIONS DECLARED BEFORE _ready() ---
 func _on_close_button_pressed() -> void:
@@ -99,6 +107,15 @@ func _on_close_button_pressed() -> void:
 	close_wash_popup()
 
 func _ready() -> void:
+	# Force high Z-index on UI labels and popups so they stay visible on top of backgrounds
+	if coin_label: coin_label.z_index = 500
+	if debt_label: debt_label.z_index = 500
+	if timer_label: timer_label.z_index = 500
+	if buy_plate_button: buy_plate_button.z_index = 500
+	if wash_popup: wash_popup.z_index = 600
+	if lucky_draw: lucky_draw.z_index = 700
+	if debt_popup: debt_popup.z_index = 800
+
 	wash_popup.visible = false
 	scrubber_sprite.z_index = 100
 	scrubber_sprite.visible = false
@@ -110,12 +127,16 @@ func _ready() -> void:
 	if lucky_draw_claim_button: lucky_draw_claim_button.visible = false
 	if probabilities_node: probabilities_node.visible = false
 	
-	if debt_popup:
-		debt_popup.visible = false
-		debt_popup.z_index = 300
+	# Initial Level 2 hidden states
+	if level_two_node: level_two_node.visible = false
+	if level2_plate_button: level2_plate_button.visible = false
+	if level2_ticket_button: level2_ticket_button.visible = false
+	
+	if debt_popup: debt_popup.visible = false
 	if letter_sprite: letter_sprite.visible = true
 	if choice_yes_button: choice_yes_button.visible = true
 	if choice_no_button: choice_no_button.visible = true
+	if debt_x2_label: debt_x2_label.visible = false
 	
 	for tier in [low_tier, very_high_tier, high_tier, medium_tier]:
 		if tier:
@@ -169,6 +190,12 @@ func _ready() -> void:
 		choice_yes_button.pressed.connect(_on_letter_yes_pressed)
 	if choice_no_button and not choice_no_button.pressed.is_connected(_on_letter_no_pressed):
 		choice_no_button.pressed.connect(_on_letter_no_pressed)
+		
+	# Connect Level 2 plate and ticket buttons to their respective handlers
+	if level2_plate_button and not level2_plate_button.pressed.is_connected(_on_buy_plate_pressed):
+		level2_plate_button.pressed.connect(_on_buy_plate_pressed)
+	if level2_ticket_button and not level2_ticket_button.pressed.is_connected(_on_invi_button_pressed):
+		level2_ticket_button.pressed.connect(_on_invi_button_pressed)
 	
 	update_ui()
 
@@ -268,16 +295,54 @@ func handle_timer_expiration() -> void:
 	if debt_popup:
 		debt_popup.visible = true
 		debt_popup.show()
+		
+	# Show x2 label when timer runs out in Level 2
+	if debt_x2_label:
+		if current_level == 2:
+			debt_x2_label.visible = true
+			debt_x2_label.show()
+		else:
+			debt_x2_label.visible = false
+			debt_x2_label.hide()
 
 func _on_letter_yes_pressed() -> void:
-	if coins >= 300:
-		coins -= 300
+	if coins < debt:
+		get_tree().reload_current_scene()
+		return
+		
+	coins -= debt
+	
+	if current_level == 1:
+		debt = 600
+		time_remaining = 90.0 # 1 minute 30 seconds
+		timer_expired = false
+		current_level = 2
+		
+		# If user accepted the phone call, activate Level 2 container, background, and buttons
+		if phone_accepted:
+			if level_two_node:
+				level_two_node.visible = true
+			if level2_plate_button:
+				level2_plate_button.visible = true
+			if level2_ticket_button:
+				level2_ticket_button.visible = true
+				
+			if level2_background_texture and background:
+				background.texture = level2_background_texture
+				
+			if buy_plate_button:
+				buy_plate_button.visible = false
 	else:
-		coins = 0
+		# Level 2 debt paid successfully — Final ending transition/sequence
+		pass
+		
 	update_ui()
 	
 	if debt_popup:
 		debt_popup.visible = false
+	if debt_x2_label:
+		debt_x2_label.visible = false
+		debt_x2_label.hide()
 	if debt_label:
 		debt_label.visible = true
 
@@ -466,7 +531,7 @@ func _on_lucky_draw_claim_pressed() -> void:
 		if is_instance_valid(p):
 			p.visible = true
 
-# --- LEVEL 1 PLATE BUYING ---
+# --- LEVEL 1 & 2 PLATE BUYING ---
 func _on_buy_plate_pressed() -> void:
 	if wash_popup.visible or lucky_draw.visible:
 		return

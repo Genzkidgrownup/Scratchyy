@@ -232,6 +232,15 @@ offset_top = 141.0
 offset_right = 193.0
 offset_bottom = 161.0
 
+[node name="x2" type="Label" parent="Debt" unique_id=1853796394]
+modulate = Color(0, 0, 0, 1)
+offset_left = 192.0
+offset_top = 93.0
+offset_right = 203.0
+offset_bottom = 107.0
+theme_override_font_sizes/font_size = 8
+text = "x2"
+
 [node name="LuckyDraw" type="Sprite2D" parent="." unique_id=1624485129]
 
 [node name="PopUp" type="Sprite2D" parent="LuckyDraw" unique_id=1702131309]
