@@ -30,6 +30,7 @@ const MAX_CARD_SCRUB: float = 200.0
 var last_card_mouse_pos: Vector2 = Vector2.ZERO
 var card_scratch_completed: bool = false
 var won_prize_amount: int = 200
+var timer_expired: bool = false
 
 # Node References matching exact scene tree
 @onready var background: Sprite2D = $Sprite2D
@@ -40,7 +41,7 @@ var won_prize_amount: int = 200
 @onready var workspace_plate: Sprite2D = $workspace_plate
 @onready var bgm_player: AudioStreamPlayer2D = $AudioStreamPlayer2D
 
-# Phone Node & Children (Exact Types & Names from Scene Tree)
+# Phone Node & Children
 @onready var phone: Sprite2D = $Phone
 @onready var phone_call: Sprite2D = $Phone/PhoneCall
 @onready var pickup_call: Sprite2D = $Phone/PickupCall
@@ -81,6 +82,12 @@ var won_prize_amount: int = 200
 @onready var high_tier: Node2D = $LuckyDraw/Probabilities/High
 @onready var medium_tier: Node2D = $LuckyDraw/Probabilities/Medium
 
+# End-of-Timer Debt Node & Children (Matching your exact scene tree)
+@onready var debt_popup: Node2D = $Debt
+@onready var letter_sprite: Sprite2D = $Debt/letter
+@onready var choice_yes_button: Button = $Debt/yes
+@onready var choice_no_button: Button = $Debt/No
+
 # --- CALLBACK FUNCTIONS DECLARED BEFORE _ready() ---
 func _on_close_button_pressed() -> void:
 	if current_washing_plate and is_instance_valid(current_washing_plate):
@@ -92,18 +99,23 @@ func _on_close_button_pressed() -> void:
 	close_wash_popup()
 
 func _ready() -> void:
-	# Initial popups and state setups
 	wash_popup.visible = false
 	scrubber_sprite.z_index = 100
 	scrubber_sprite.visible = false
 	workspace_plate.visible = false
 	
-	# Keep LuckyDraw, card, coin scratcher, claim button, and probability elements hidden initially
 	if lucky_draw: lucky_draw.visible = false
 	if lucky_draw_card: lucky_draw_card.visible = false
 	if scratch_coin_sprite: scratch_coin_sprite.visible = false
 	if lucky_draw_claim_button: lucky_draw_claim_button.visible = false
 	if probabilities_node: probabilities_node.visible = false
+	
+	if debt_popup:
+		debt_popup.visible = false
+		debt_popup.z_index = 300
+	if letter_sprite: letter_sprite.visible = true
+	if choice_yes_button: choice_yes_button.visible = true
+	if choice_no_button: choice_no_button.visible = true
 	
 	for tier in [low_tier, very_high_tier, high_tier, medium_tier]:
 		if tier:
@@ -112,19 +124,16 @@ func _ready() -> void:
 				if child is Node2D:
 					child.visible = false
 	
-	# Setup LuckyDraw payout labels
 	if star_l: star_l.text = "2 Stars: 6767 coins"
 	if clover_l: clover_l.text = "2 Clovers: 200 coins"
 	if insect_l: insect_l.text = "2 Insects: 20 coins"
 	
-	# Start background music automatically and connect finished signal for infinite looping
 	if bgm_player:
 		if not bgm_player.finished.is_connected(_on_bgm_finished):
 			bgm_player.finished.connect(_on_bgm_finished)
 		if not bgm_player.playing:
 			bgm_player.play()
 	
-	# Baseline phone display: Phone is visible, PhoneCall active by default, others hidden initially
 	if phone: phone.visible = true
 	if phone_call: phone_call.visible = true
 	if pickup_call: pickup_call.visible = false
@@ -138,7 +147,6 @@ func _ready() -> void:
 	if invi_l: invi_l.visible = false
 	if invi_button: invi_button.visible = false
 	
-	# Safely connect Button Signals & Audio Signals
 	if buy_plate_button and not buy_plate_button.pressed.is_connected(_on_buy_plate_pressed):
 		buy_plate_button.pressed.connect(_on_buy_plate_pressed)
 	if close_button and not close_button.pressed.is_connected(_on_close_button_pressed):
@@ -157,43 +165,46 @@ func _ready() -> void:
 		invi_button.pressed.connect(_on_invi_button_pressed)
 	if lucky_draw_claim_button and not lucky_draw_claim_button.pressed.is_connected(_on_lucky_draw_claim_pressed):
 		lucky_draw_claim_button.pressed.connect(_on_lucky_draw_claim_pressed)
+	if choice_yes_button and not choice_yes_button.pressed.is_connected(_on_letter_yes_pressed):
+		choice_yes_button.pressed.connect(_on_letter_yes_pressed)
+	if choice_no_button and not choice_no_button.pressed.is_connected(_on_letter_no_pressed):
+		choice_no_button.pressed.connect(_on_letter_no_pressed)
 	
 	update_ui()
 
 func _process(delta: float) -> void:
 	if time_remaining > 0:
 		time_remaining -= delta
+		if time_remaining <= 0:
+			time_remaining = 0
+			handle_timer_expiration()
+			
 		var minutes: int = int(time_remaining) / 60
 		var seconds: int = int(time_remaining) % 60
 		timer_label.text = "%02d:%02d" % [minutes, seconds]
 		
-		# Trigger ringing state when 1 minute or less remains and call hasn't been accepted or resolved yet
 		if time_remaining <= 60.0 and not phone_accepted and not phone_resolved:
 			if not phone_triggered:
 				phone_triggered = true
-				
-				# Stop background music and start phone ringing
 				if bgm_player and bgm_player.playing:
 					bgm_player.stop()
 				if ring_player and not ring_player.playing:
 					ring_player.play()
-				
 				if phone_call: phone_call.visible = false
 				if pickup_call: pickup_call.visible = true
 				if accept_button: accept_button.visible = true
 			
-			# Pulse/animate the pickup call sprite while ringing
 			phone_anim_timer += delta * 6.0
 			if pickup_call:
 				pickup_call.modulate.a = 0.5 + 0.5 * sin(phone_anim_timer)
 	else:
 		timer_label.text = "00:00"
+		if not timer_expired:
+			handle_timer_expiration()
 
-	# Right-click dragging desk plates
 	if dragged_plate and is_instance_valid(dragged_plate):
 		dragged_plate.global_position = get_global_mouse_position()
 
-	# Wash popup active scrubbing for plates
 	if wash_popup.visible:
 		var current_mouse_pos = get_global_mouse_position()
 		scrubber_sprite.global_position = current_mouse_pos
@@ -214,7 +225,6 @@ func _process(delta: float) -> void:
 				if scrub_progress >= MAX_SCRUB_PROGRESS:
 					finish_cleaning()
 
-	# Lucky Draw Card Scratching Mechanics with Coin
 	if lucky_draw.visible and is_scratching_card:
 		var current_mouse_pos = get_global_mouse_position()
 		if scratch_coin_sprite:
@@ -246,6 +256,33 @@ func erase_circle_on_image(img: Image, center: Vector2, radius: int) -> void:
 func update_ui() -> void:
 	coin_label.text = str(coins)
 	debt_label.text = str(debt)
+
+# --- TIMER EXPIRATION & DEBT POPUP LOGIC ---
+func handle_timer_expiration() -> void:
+	if timer_expired:
+		return
+	timer_expired = true
+	
+	if debt_label:
+		debt_label.visible = false
+	if debt_popup:
+		debt_popup.visible = true
+		debt_popup.show()
+
+func _on_letter_yes_pressed() -> void:
+	if coins >= 300:
+		coins -= 300
+	else:
+		coins = 0
+	update_ui()
+	
+	if debt_popup:
+		debt_popup.visible = false
+	if debt_label:
+		debt_label.visible = true
+
+func _on_letter_no_pressed() -> void:
+	get_tree().reload_current_scene()
 
 # --- AUDIO LOOP HANDLERS ---
 func _on_bgm_finished() -> void:
@@ -353,11 +390,9 @@ func _on_yes_button_pressed() -> void:
 		invi_button.visible = true
 
 func _on_invi_button_pressed() -> void:
-	# Hide invitation letter elements
 	if invi_l: invi_l.visible = false
 	if invi_button: invi_button.visible = false
 	
-	# Open LuckyDraw popup and setup card scratch texture
 	if lucky_draw: lucky_draw.visible = true
 	if lucky_draw_card:
 		lucky_draw_card.visible = true
@@ -387,7 +422,6 @@ func finish_scratching_card() -> void:
 		scratch_coin_sprite.visible = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	
-	# Show the probabilities popup container and turn on the High tier group
 	if probabilities_node:
 		probabilities_node.visible = true
 	if high_tier:
@@ -400,11 +434,10 @@ func finish_scratching_card() -> void:
 				
 		if sprite_list.size() >= 2:
 			sprite_list.shuffle()
-			# Reveal 2 matching sprites from the High tier group to award the 200 coins
 			sprite_list[0].visible = true
 			sprite_list[1].visible = true
 				
-	won_prize_amount = 200 # Clover matching reward payout
+	won_prize_amount = 200
 		
 	if lucky_draw_claim_button:
 		lucky_draw_claim_button.visible = true
@@ -435,7 +468,7 @@ func _on_lucky_draw_claim_pressed() -> void:
 
 # --- LEVEL 1 PLATE BUYING ---
 func _on_buy_plate_pressed() -> void:
-	if phone_accepted or wash_popup.visible or phone_resolved or lucky_draw.visible:
+	if wash_popup.visible or lucky_draw.visible:
 		return
 		
 	if coins >= 1:
@@ -466,13 +499,9 @@ func spawn_plate_instance() -> void:
 
 # --- MOUSE INPUTS FOR DESK & CARDS ---
 func _unhandled_input(event: InputEvent) -> void:
-	if phone_accepted and not lucky_draw.visible:
-		return
-
 	if event is InputEventMouseButton and event.pressed:
 		var mouse_pos = get_global_mouse_position()
 		
-		# Wash popup interaction for plates
 		if event.button_index == MOUSE_BUTTON_LEFT and not dragged_plate and not wash_popup.visible and not lucky_draw.visible:
 			for plate in desk_plates:
 				if is_instance_valid(plate) and plate.visible:
