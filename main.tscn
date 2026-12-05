@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://6tsw6u4pdiwi"]
+
+[ext_resource type="Script" uid="uid://vpvxjpx3qp0d" path="res://main.gd" id="1_dg77c"]
+[ext_resource type="Texture2D" uid="uid://dn8tjdcmp4wow" path="res://Menu_frames/Frames/Frame 1/New Piskel-1.png.png" id="1_efxa6"]
+[ext_resource type="Texture2D" uid="uid://cfjxs52q3ece8" path="res://Menu_frames/Frames/Frame 2/New Piskel-2.png.png" id="2_dg77c"]
+[ext_resource type="Texture2D" uid="uid://cqgjowrgcw0lh" path="res://Menu_frames/Frames/Frame 3/New Piskel-3.png.png" id="3_ycdy4"]
+[ext_resource type="Texture2D" uid="uid://r1b7gbk2sr2" path="res://Menu_frames/Frames/Frame 4/New Piskel-4.png.png" id="4_w48qg"]
+[ext_resource type="Texture2D" uid="uid://dwcjj7xabt411" path="res://Menu_frames/Frames/Frame 5/New Piskel-4.png-1.png.png" id="5_vivmo"]
+[ext_resource type="Texture2D" uid="uid://c6a4860vvi5ph" path="res://Menu_frames/Frames/Frame 7/New Piskel-4.png-3.png.png" id="6_2cqfq"]
+[ext_resource type="Texture2D" uid="uid://lspdwjlstdty" path="res://Menu_frames/Frames/Frame 6/New Piskel-4.png-2.png.png" id="7_yaehf"]
+[ext_resource type="Texture2D" uid="uid://bqg6mvb7n0550" path="res://Menu_frames/Frames/Frame 8/New Piskel-4.png-4.png.png" id="8_074og"]
+[ext_resource type="Texture2D" uid="uid://drnbo7d2damm6" path="res://Menu_frames/Frames/Frame 11/New Piskel-4.png-7.png.png" id="9_cegan"]
+[ext_resource type="Texture2D" uid="uid://darvxkqfyo4u0" path="res://Menu_frames/Frames/Frame 10/New Piskel-4.png-6.png.png" id="10_82xsv"]
+[ext_resource type="Texture2D" uid="uid://c8r53frrvb1rd" path="res://Menu_frames/Frames/Frame 9/New Piskel-4.png-5.png.png" id="11_getpj"]
+[ext_resource type="Script" uid="uid://doboitx3va5o1" path="res://animated_sprite_2d.gd" id="13_vivmo"]
+[ext_resource type="Texture2D" uid="uid://sckcsq06r7n0" path="res://Menu_frames/Frames/Frame 11/Screenshot 2026-12-02 175059-1.png.png" id="13_w48qg"]
+[ext_resource type="Texture2D" uid="uid://calc6dq31h2c6" path="res://Menu_frames/Frames/Frame 11/Screenshot 2026-12-02 175059-2.png.png" id="14_vivmo"]
+[ext_resource type="Texture2D" uid="uid://ded861ie6h1x8" path="res://Menu_frames/Frames/Frame 11/Screenshot 2026-12-02 175059-1.png (1).png" id="16_2cqfq"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_gwwm0"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_efxa6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_dg77c")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_ycdy4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_w48qg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_vivmo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_2cqfq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_yaehf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_074og")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_cegan")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_82xsv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_getpj")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Node2D" type="Node2D" unique_id=946042961]
+script = ExtResource("1_dg77c")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=460731036]
+position = Vector2(160, 90)
+sprite_frames = SubResource("SpriteFrames_gwwm0")
+frame_progress = 0.1369766
+script = ExtResource("13_vivmo")
+
+[node name="Button" type="TextureButton" parent="." unique_id=1626362716]
+offset_left = 130.0
+offset_top = 88.0
+offset_right = 194.0
+offset_bottom = 122.0
+texture_normal = ExtResource("13_w48qg")
+texture_pressed = ExtResource("14_vivmo")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=698442839]
+position = Vector2(161.5, 65)
+scale = Vector2(0.48148152, 0.632353)
+texture = ExtResource("16_2cqfq")
+
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

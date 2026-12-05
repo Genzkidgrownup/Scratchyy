@@ -1,0 +1,463 @@
+[gd_scene format=3 uid="uid://ctnc6vg7rx6sl"]
+
+[ext_resource type="Texture2D" uid="uid://c76rwf0xdgfbe" path="res://4f82afef80623f4271cb0649dc89c35f (1)-1.png.png" id="1_1b4nb"]
+[ext_resource type="Script" uid="uid://cjghqg866f1sa" path="res://hub_scene.gd" id="1_551ry"]
+[ext_resource type="Texture2D" uid="uid://wduyraijurc1" path="res://4f82afef80623f4271cb0649dc89c35f (1)-9.png.png" id="2_bylfj"]
+[ext_resource type="Texture2D" uid="uid://bs48uw6hrcmgb" path="res://4f82afef80623f4271cb0649dc89c35f (1)-3.png.png" id="3_551ry"]
+[ext_resource type="Texture2D" uid="uid://bjciaj0paw8q3" path="res://4f82afef80623f4271cb0649dc89c35f (1)-8.png.png" id="4_x1i88"]
+[ext_resource type="Texture2D" uid="uid://b6mb1eee5jctl" path="res://4f82afef80623f4271cb0649dc89c35f (1)-10.png-1.png.png" id="8_fplyf"]
+[ext_resource type="Texture2D" uid="uid://bwev8oal6wed8" path="res://4f82afef80623f4271cb0649dc89c35f (1)-4.png.png" id="8_j3xg2"]
+[ext_resource type="Texture2D" uid="uid://c88g7ghpteufk" path="res://4f82afef80623f4271cb0649dc89c35f (1)-5.png.png" id="9_8q5bk"]
+[ext_resource type="Texture2D" uid="uid://tnlk2gsabl8q" path="res://4f82afef80623f4271cb0649dc89c35f (1)-11.png-1.png.png" id="9_lywxq"]
+[ext_resource type="Texture2D" uid="uid://dtxrnhymeq30g" path="res://3fed4dd81308abf0af2096f3f95c1a48-2.png.png" id="10_j3xg2"]
+[ext_resource type="Texture2D" uid="uid://cdgoh08ecwru3" path="res://4f82afef80623f4271cb0649dc89c35f (1)-7.png.png" id="11_8q5bk"]
+[ext_resource type="Texture2D" uid="uid://dnej7twiprfi" path="res://a8eedcc9c030a1d793e7898b257d1e7f (1)-1.png.png" id="12_xdgf3"]
+[ext_resource type="Texture2D" uid="uid://bqq8w5eaqnmdm" path="res://a8eedcc9c030a1d793e7898b257d1e7f (1)-1.png (1).png" id="13_41oj0"]
+[ext_resource type="Texture2D" uid="uid://cy5v2te0ofr1o" path="res://Screenshot 2026-12-04 091856-1.png.png" id="14_t0cgy"]
+[ext_resource type="AudioStream" uid="uid://cubk1wo7oxmoe" path="res://freesound_community-phone-ringing-7006.mp3" id="15_atb03"]
+[ext_resource type="Texture2D" uid="uid://dw63m2svkhmdb" path="res://d7e725dfa06c2f668bb37ac65cb505f2-1.png.png" id="15_ert56"]
+[ext_resource type="Texture2D" uid="uid://buhroue5mrsdb" path="res://Screenshot 2026-12-04 092329-1.png.png" id="16_odlyp"]
+[ext_resource type="Texture2D" uid="uid://vawuevuk7un3" path="res://Screenshot 2026-12-04 092329-2.png.png" id="17_eyc57"]
+[ext_resource type="Texture2D" uid="uid://cne5vgb0p8wt2" path="res://Screenshot 2026-12-04 092329-3.png.png" id="18_amand"]
+[ext_resource type="Texture2D" uid="uid://be0miuap6xcp1" path="res://Screenshot 2026-12-04 092329-4.png.png" id="19_16j1d"]
+[ext_resource type="Texture2D" uid="uid://cp7umhlht2qsy" path="res://Screenshot 2026-12-04 092329-3.png (2).png" id="20_7ytru"]
+[ext_resource type="Texture2D" uid="uid://f5bo5rc5n1pk" path="res://Screenshot 2026-12-04 092329-4.png (2).png" id="21_hsaue"]
+[ext_resource type="Texture2D" uid="uid://d6n8d73blldq" path="res://Screenshot 2026-12-04 092329-5.png (1).png" id="22_vi0bs"]
+[ext_resource type="Texture2D" uid="uid://o8dsxh6s8r01" path="res://Screenshot 2026-12-04 092329-6.png (1).png" id="23_ig4sx"]
+[ext_resource type="Texture2D" uid="uid://cpaofx2axtlj1" path="res://Screenshot 2026-12-04 092329-7.png (2).png" id="24_i4e26"]
+[ext_resource type="Texture2D" uid="uid://mqwtkrwvocbp" path="res://Screenshot 2026-12-04 092329-8.png (1).png" id="25_cvuas"]
+[ext_resource type="Texture2D" uid="uid://cy7cm13n4xs4s" path="res://Screenshot 2026-12-04 092329-3.png (3).png" id="26_tgpkk"]
+[ext_resource type="Texture2D" uid="uid://6vhhd7wpaky5" path="res://Screenshot 2026-12-04 092329-4.png (3).png" id="27_081ll"]
+[ext_resource type="Texture2D" uid="uid://xdia3o5h56rd" path="res://Screenshot 2026-12-04 092329-5.png (2).png" id="28_2d4t7"]
+[ext_resource type="Texture2D" uid="uid://b6r72qudy4rwn" path="res://Screenshot 2026-12-04 092329-6.png (2).png" id="29_atb03"]
+[ext_resource type="Texture2D" uid="uid://dtfmq32e1jqxu" path="res://Screenshot 2026-12-04 092329-8.png (2).png" id="30_g10fb"]
+[ext_resource type="Texture2D" uid="uid://bbatbm3t31ltu" path="res://Screenshot 2026-12-04 092329-7.png (3).png" id="31_vnd1h"]
+[ext_resource type="Texture2D" uid="uid://bfnw63gyoibcj" path="res://Screenshot 2026-12-04 092329-3.png (5).png" id="32_76i22"]
+[ext_resource type="Texture2D" uid="uid://mh3fvqx0ebtx" path="res://Screenshot 2026-12-04 092329-4.png (4).png" id="33_uwaen"]
+[ext_resource type="Texture2D" uid="uid://pugoxs4ixcqn" path="res://Screenshot 2026-12-04 092329-5.png (4).png" id="34_ga6x2"]
+[ext_resource type="Texture2D" uid="uid://buf8bofyt8ap3" path="res://Screenshot 2026-12-04 092329-6.png (3).png" id="35_if1ta"]
+[ext_resource type="Texture2D" uid="uid://cvcoxahjd2d2i" path="res://Screenshot 2026-12-04 092329-7.png (4).png" id="36_gvbeu"]
+[ext_resource type="Texture2D" uid="uid://suvtqkgr210g" path="res://Screenshot 2026-12-04 092329-8.png (3).png" id="37_6i6c1"]
+[ext_resource type="Texture2D" uid="uid://dnjm25lmonkea" path="res://Screenshot 2026-12-04 092329-3.png (6).png" id="38_1hc4p"]
+[ext_resource type="Texture2D" uid="uid://2r26e04h85w" path="res://Screenshot 2026-12-04 092329-4.png (5).png" id="39_3tx53"]
+[ext_resource type="Texture2D" uid="uid://bhdaabe5rpe7x" path="res://Screenshot 2026-12-04 092329-5.png (5).png" id="40_kmt4c"]
+[ext_resource type="Texture2D" uid="uid://dyr2d31qt1p6a" path="res://Screenshot 2026-12-04 092329-6.png (4).png" id="41_jo431"]
+[ext_resource type="Texture2D" uid="uid://1ofv6hr5yadr" path="res://Screenshot 2026-12-04 092329-7.png (5).png" id="42_736lt"]
+[ext_resource type="Texture2D" uid="uid://cx8tlctsoctu8" path="res://Screenshot 2026-12-04 092329-8.png (5).png" id="43_fgtbd"]
+[ext_resource type="Texture2D" uid="uid://dvph6of8ef7ws" path="res://4f82afef80623f4271cb0649dc89c35f (1)-1.png (1).png" id="44_081ll"]
+[ext_resource type="AudioStream" uid="uid://b2ssjl8nlg88u" path="res://rooftop nap - Breezonic.mp3" id="45_2d4t7"]
+
+[node name="HubScene" type="Node2D" unique_id=1050916516]
+script = ExtResource("1_551ry")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=886693698]
+position = Vector2(160, 90)
+texture = ExtResource("1_1b4nb")
+
+[node name="CoinLabel" type="Label" parent="." unique_id=2140325452]
+modulate = Color(0, 0, 0, 1)
+offset_left = 294.0
+offset_top = 62.0
+offset_right = 304.0
+offset_bottom = 85.0
+theme_override_font_sizes/font_size = 8
+
+[node name="DebtLabel" type="Label" parent="." unique_id=1524084984]
+modulate = Color(0, 0, 0, 1)
+offset_left = 270.0
+offset_top = 84.0
+offset_right = 310.0
+offset_bottom = 107.0
+theme_override_font_sizes/font_size = 8
+
+[node name="TimerLabel" type="Label" parent="." unique_id=1507460550]
+modulate = Color(0, 0, 0, 1)
+offset_left = 275.0
+offset_top = 108.0
+offset_right = 312.0
+offset_bottom = 131.0
+theme_override_font_sizes/font_size = 8
+
+[node name="Button" type="Button" parent="." unique_id=827513440]
+self_modulate = Color(1, 1, 1, 0)
+offset_left = 11.0
+offset_top = 57.0
+offset_right = 68.0
+offset_bottom = 72.0
+
+[node name="WashPop_up" type="Sprite2D" parent="." unique_id=1587679957]
+visible = false
+position = Vector2(172.00002, 99.75)
+scale = Vector2(1.0843749, 1.0527776)
+texture = ExtResource("2_bylfj")
+
+[node name="DirtyPlate" type="Sprite2D" parent="WashPop_up" unique_id=2058516340]
+position = Vector2(-31.35448, 4.0369406)
+scale = Vector2(0.70605195, 0.7757256)
+texture = ExtResource("3_551ry")
+
+[node name="ScrubberSprite" type="Sprite2D" parent="WashPop_up" unique_id=654997391]
+position = Vector2(-32.276676, -14.960426)
+scale = Vector2(0.6167147, 0.7704487)
+texture = ExtResource("4_x1i88")
+
+[node name="CloseButton" type="Button" parent="WashPop_up" unique_id=1040285374]
+modulate = Color(0, 0, 0.019607844, 0)
+offset_left = 75.6196
+offset_top = -55.804756
+offset_right = 93.141205
+offset_bottom = -39.656998
+
+[node name="CleanPlate" type="Sprite2D" parent="WashPop_up" unique_id=459875462]
+position = Vector2(-29.510105, 6.886546)
+scale = Vector2(0.815562, 0.766161)
+texture = ExtResource("8_j3xg2")
+
+[node name="CrackedSprite" type="Sprite2D" parent="WashPop_up" unique_id=826390016]
+position = Vector2(-29.510107, 6.8865433)
+scale = Vector2(0.78813946, 0.8105212)
+texture = ExtResource("9_8q5bk")
+
+[node name="OddsLabel" type="Label" parent="WashPop_up" unique_id=92118466]
+offset_left = 23.054745
+offset_top = -15.910294
+offset_right = 63.631115
+offset_bottom = -4.5118713
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 4
+
+[node name="ClaimButton" type="TextureButton" parent="WashPop_up" unique_id=1118569357]
+offset_left = 29.510078
+offset_top = 13.535623
+offset_right = 69.51008
+offset_bottom = 53.53562
+texture_normal = ExtResource("8_fplyf")
+texture_pressed = ExtResource("9_lywxq")
+
+[node name="workspace_plate" type="Sprite2D" parent="." unique_id=913437318]
+visible = false
+texture = ExtResource("3_551ry")
+
+[node name="Phone" type="Sprite2D" parent="." unique_id=1356603890]
+visible = false
+
+[node name="PhoneCall" type="Sprite2D" parent="Phone" unique_id=1694902275]
+position = Vector2(279, 151)
+texture = ExtResource("10_j3xg2")
+
+[node name="PickupCall" type="Sprite2D" parent="Phone" unique_id=1018222402]
+position = Vector2(144, 67)
+scale = Vector2(1.146875, 1.35)
+texture = ExtResource("11_8q5bk")
+
+[node name="UserC" type="Sprite2D" parent="Phone" unique_id=1288031570]
+position = Vector2(116, 153)
+scale = Vector2(1.2, 1.02)
+texture = ExtResource("12_xdgf3")
+
+[node name="PhoneC" type="Sprite2D" parent="Phone" unique_id=386199551]
+position = Vector2(202, 65)
+scale = Vector2(1.3699999, 1.3799999)
+texture = ExtResource("13_41oj0")
+
+[node name="PhoneL" type="Label" parent="Phone" unique_id=1397045289]
+modulate = Color(0.0026180763, 0.0039469795, 0.0034016883, 1)
+offset_left = 148.0
+offset_top = 31.0
+offset_right = 229.0
+offset_bottom = 77.0
+theme_override_font_sizes/font_size = 4
+
+[node name="UserL" type="Label" parent="Phone" unique_id=1638060137]
+modulate = Color(0, 0, 0, 1)
+offset_left = 62.0
+offset_top = 133.0
+offset_right = 169.0
+offset_bottom = 156.0
+theme_override_font_sizes/font_size = 4
+
+[node name="AcceptButton" type="Button" parent="Phone" unique_id=1586086520]
+modulate = Color(1, 1, 1, 0)
+offset_left = 241.0
+offset_top = 110.0
+offset_right = 319.0
+offset_bottom = 176.0
+
+[node name="yesL" type="Button" parent="Phone" unique_id=1640921554]
+modulate = Color(1, 1, 1, 0)
+offset_left = 73.0
+offset_top = 134.0
+offset_right = 112.0
+offset_bottom = 145.0
+
+[node name="NoL" type="Button" parent="Phone" unique_id=631311027]
+modulate = Color(1, 1, 1, 0)
+offset_left = 72.0
+offset_top = 147.0
+offset_right = 112.0
+offset_bottom = 158.0
+
+[node name="InviL" type="Sprite2D" parent="Phone" unique_id=508304924]
+position = Vector2(173, 103)
+scale = Vector2(1.96, 1.8522727)
+texture = ExtResource("14_t0cgy")
+
+[node name="InviButton" type="Button" parent="Phone" unique_id=1860145555]
+modulate = Color(1, 1, 1, 0)
+offset_left = 126.0
+offset_top = 62.0
+offset_right = 220.0
+offset_bottom = 142.0
+
+[node name="Ring" type="AudioStreamPlayer2D" parent="Phone" unique_id=2135172409]
+stream = ExtResource("15_atb03")
+
+[node name="Debt" type="Sprite2D" parent="." unique_id=1517808822]
+visible = false
+
+[node name="letter" type="Sprite2D" parent="Debt" unique_id=879779972]
+position = Vector2(160.00002, 90.00001)
+scale = Vector2(1.3100001, 1.1689188)
+texture = ExtResource("15_ert56")
+
+[node name="yes" type="Button" parent="Debt" unique_id=1167900132]
+modulate = Color(1, 1, 1, 0)
+offset_left = 129.0
+offset_top = 141.0
+offset_right = 154.0
+offset_bottom = 162.0
+
+[node name="No" type="Button" parent="Debt" unique_id=1768209921]
+modulate = Color(1, 1, 1, 0)
+offset_left = 169.0
+offset_top = 141.0
+offset_right = 193.0
+offset_bottom = 161.0
+
+[node name="LuckyDraw" type="Sprite2D" parent="." unique_id=1624485129]
+visible = false
+
+[node name="PopUp" type="Sprite2D" parent="LuckyDraw" unique_id=1702131309]
+position = Vector2(163, 94)
+scale = Vector2(1.3749999, 1.2666667)
+texture = ExtResource("2_bylfj")
+
+[node name="Card" type="Sprite2D" parent="LuckyDraw" unique_id=1397487778]
+position = Vector2(119, 97.99999)
+scale = Vector2(0.92, 1.1234568)
+texture = ExtResource("16_odlyp")
+
+[node name="ClaimButton" type="TextureButton" parent="LuckyDraw" unique_id=1449400658]
+offset_left = 208.0
+offset_top = 122.0
+offset_right = 248.0
+offset_bottom = 162.0
+texture_normal = ExtResource("8_fplyf")
+texture_pressed = ExtResource("9_lywxq")
+
+[node name="Close" type="Button" parent="LuckyDraw" unique_id=1344528451]
+modulate = Color(1, 1, 1, 0)
+offset_left = 268.0
+offset_top = 24.0
+offset_right = 290.0
+offset_bottom = 44.0
+
+[node name="InsectL" type="Label" parent="LuckyDraw" unique_id=1048206696]
+offset_left = 217.0
+offset_top = 64.0
+offset_right = 246.0
+offset_bottom = 87.0
+
+[node name="star" type="Sprite2D" parent="LuckyDraw" unique_id=1497880216]
+position = Vector2(201, 113)
+texture = ExtResource("17_eyc57")
+
+[node name="Clover" type="Sprite2D" parent="LuckyDraw" unique_id=977962205]
+position = Vector2(201, 96)
+texture = ExtResource("18_amand")
+
+[node name="Insect" type="Sprite2D" parent="LuckyDraw" unique_id=768941503]
+position = Vector2(201, 78)
+texture = ExtResource("19_16j1d")
+
+[node name="StarL" type="Label" parent="LuckyDraw" unique_id=942162392]
+offset_left = 211.0
+offset_top = 104.0
+offset_right = 250.0
+offset_bottom = 127.0
+
+[node name="CloverL" type="Label" parent="LuckyDraw" unique_id=889103226]
+offset_left = 210.0
+offset_top = 87.0
+offset_right = 250.0
+offset_bottom = 110.0
+
+[node name="Probabilities" type="Sprite2D" parent="LuckyDraw" unique_id=1133151161]
+
+[node name="Low" type="Sprite2D" parent="LuckyDraw/Probabilities" unique_id=1826297846]
+visible = false
+
+[node name="1" type="Sprite2D" parent="LuckyDraw/Probabilities/Low" unique_id=1020805466]
+position = Vector2(117, 97.50001)
+scale = Vector2(0.97999996, 1.1234567)
+texture = ExtResource("20_7ytru")
+
+[node name="2" type="Sprite2D" parent="LuckyDraw/Probabilities/Low" unique_id=1196822920]
+position = Vector2(118.5, 99.25)
+scale = Vector2(0.9099999, 1.0802468)
+texture = ExtResource("21_hsaue")
+
+[node name="3" type="Sprite2D" parent="LuckyDraw/Probabilities/Low" unique_id=313824287]
+position = Vector2(119.5, 98.25)
+scale = Vector2(0.95, 1.0802469)
+texture = ExtResource("22_vi0bs")
+
+[node name="4" type="Sprite2D" parent="LuckyDraw/Probabilities/Low" unique_id=238199004]
+position = Vector2(119, 98)
+scale = Vector2(0.96, 1.0864198)
+texture = ExtResource("23_ig4sx")
+
+[node name="5" type="Sprite2D" parent="LuckyDraw/Probabilities/Low" unique_id=1267647101]
+position = Vector2(119, 99.75)
+scale = Vector2(0.94, 1.0925926)
+texture = ExtResource("24_i4e26")
+
+[node name="6" type="Sprite2D" parent="LuckyDraw/Probabilities/Low" unique_id=1175044619]
+position = Vector2(119.5, 99.25)
+scale = Vector2(0.93, 1.1049383)
+texture = ExtResource("25_cvuas")
+
+[node name="VeryHigh" type="Sprite2D" parent="LuckyDraw/Probabilities" unique_id=1105827388]
+visible = false
+
+[node name="1" type="Sprite2D" parent="LuckyDraw/Probabilities/VeryHigh" unique_id=1755752558]
+position = Vector2(118.99999, 99.25)
+scale = Vector2(0.91999984, 1.0802469)
+texture = ExtResource("26_tgpkk")
+
+[node name="2" type="Sprite2D" parent="LuckyDraw/Probabilities/VeryHigh" unique_id=1727676088]
+position = Vector2(119, 99.25)
+scale = Vector2(0.91999996, 1.0802469)
+texture = ExtResource("27_081ll")
+
+[node name="3" type="Sprite2D" parent="LuckyDraw/Probabilities/VeryHigh" unique_id=1988188811]
+position = Vector2(119.5, 98.00001)
+scale = Vector2(0.93, 1.1111113)
+texture = ExtResource("28_2d4t7")
+
+[node name="4" type="Sprite2D" parent="LuckyDraw/Probabilities/VeryHigh" unique_id=856402212]
+position = Vector2(119, 97.5)
+scale = Vector2(0.91999996, 1.0987655)
+texture = ExtResource("29_atb03")
+
+[node name="5" type="Sprite2D" parent="LuckyDraw/Probabilities/VeryHigh" unique_id=1210939316]
+position = Vector2(119, 98)
+scale = Vector2(0.92, 1.0864197)
+texture = ExtResource("30_g10fb")
+
+[node name="6" type="Sprite2D" parent="LuckyDraw/Probabilities/VeryHigh" unique_id=1882580542]
+position = Vector2(119, 98.5)
+scale = Vector2(0.91999996, 1.1234567)
+texture = ExtResource("31_vnd1h")
+
+[node name="High" type="Sprite2D" parent="LuckyDraw/Probabilities" unique_id=283567213]
+visible = false
+
+[node name="1" type="Sprite2D" parent="LuckyDraw/Probabilities/High" unique_id=671775215]
+position = Vector2(119, 98.5)
+scale = Vector2(0.91999996, 1.1234568)
+texture = ExtResource("32_76i22")
+
+[node name="2" type="Sprite2D" parent="LuckyDraw/Probabilities/High" unique_id=86686966]
+position = Vector2(119, 98)
+scale = Vector2(0.91999996, 1.1111112)
+texture = ExtResource("33_uwaen")
+
+[node name="3" type="Sprite2D" parent="LuckyDraw/Probabilities/High" unique_id=1446471893]
+position = Vector2(118.5, 98)
+scale = Vector2(0.93000007, 1.1111112)
+texture = ExtResource("34_ga6x2")
+
+[node name="4" type="Sprite2D" parent="LuckyDraw/Probabilities/High" unique_id=1074636734]
+position = Vector2(119, 98.75)
+scale = Vector2(0.93, 1.0679013)
+texture = ExtResource("35_if1ta")
+
+[node name="5" type="Sprite2D" parent="LuckyDraw/Probabilities/High" unique_id=1130510930]
+position = Vector2(119.25, 98)
+scale = Vector2(0.925, 1.1172839)
+texture = ExtResource("36_gvbeu")
+
+[node name="6" type="Sprite2D" parent="LuckyDraw/Probabilities/High" unique_id=822094485]
+position = Vector2(119, 98)
+scale = Vector2(0.91999996, 1.111111)
+texture = ExtResource("37_6i6c1")
+
+[node name="Medium" type="Sprite2D" parent="LuckyDraw/Probabilities" unique_id=593779420]
+visible = false
+
+[node name="1" type="Sprite2D" parent="LuckyDraw/Probabilities/Medium" unique_id=688428371]
+position = Vector2(119, 98.5)
+scale = Vector2(0.92, 1.0987655)
+texture = ExtResource("38_1hc4p")
+
+[node name="2" type="Sprite2D" parent="LuckyDraw/Probabilities/Medium" unique_id=1737332481]
+position = Vector2(119, 98)
+scale = Vector2(0.91999996, 1.111111)
+texture = ExtResource("39_3tx53")
+
+[node name="3" type="Sprite2D" parent="LuckyDraw/Probabilities/Medium" unique_id=534429046]
+position = Vector2(119, 98)
+scale = Vector2(0.92, 1.1111112)
+texture = ExtResource("40_kmt4c")
+
+[node name="4" type="Sprite2D" parent="LuckyDraw/Probabilities/Medium" unique_id=1441700579]
+position = Vector2(119, 98.5)
+scale = Vector2(0.9200001, 1.0987655)
+texture = ExtResource("41_jo431")
+
+[node name="5" type="Sprite2D" parent="LuckyDraw/Probabilities/Medium" unique_id=1954360649]
+position = Vector2(118.99999, 98.49999)
+scale = Vector2(0.92, 1.1234566)
+texture = ExtResource("42_736lt")
+
+[node name="6" type="Sprite2D" parent="LuckyDraw/Probabilities/Medium" unique_id=912684245]
+position = Vector2(119, 98)
+scale = Vector2(0.91999996, 1.1111112)
+texture = ExtResource("43_fgtbd")
+
+[node name="Level2" type="Sprite2D" parent="." unique_id=418825805]
+visible = false
+position = Vector2(160, 90)
+texture = ExtResource("44_081ll")
+
+[node name="Ticket" type="Button" parent="Level2" unique_id=80188277]
+modulate = Color(1, 1, 1, 0)
+offset_left = -152.0
+offset_top = -4.0
+offset_right = -89.0
+offset_bottom = 18.0
+
+[node name="Plate" type="Button" parent="Level2" unique_id=110852730]
+modulate = Color(1, 1, 1, 0)
+offset_left = -153.0
+offset_top = -37.0
+offset_right = -90.0
+offset_bottom = -15.0
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1192947236]
+stream = ExtResource("45_2d4t7")
+
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="WashPop_up/CloseButton" to="." method="_on_close_button_pressed"]
+[connection signal="pressed" from="Phone/AcceptButton" to="." method="_on_accept_button_pressed"]
+[connection signal="pressed" from="Phone/yesL" to="." method="_on_yes_l_pressed"]
+[connection signal="pressed" from="Phone/NoL" to="." method="_on_no_pressed"]
+[connection signal="pressed" from="Phone/NoL" to="." method="_on_no_l_pressed"]
+[connection signal="pressed" from="Phone/InviButton" to="." method="_on_invi_button_pressed"]
+[connection signal="finished" from="Phone/Ring" to="." method="_on_ring_finished"]
+[connection signal="pressed" from="Debt/yes" to="." method="_on_yes_pressed"]
+[connection signal="pressed" from="Debt/No" to="." method="_on_no_pressed"]
+[connection signal="pressed" from="LuckyDraw/ClaimButton" to="." method="_on_claim_button_pressed"]
+[connection signal="pressed" from="Level2/Ticket" to="." method="_on_ticket_pressed"]
+[connection signal="pressed" from="Level2/Plate" to="." method="_on_plate_pressed"]

@@ -1,0 +1,333 @@
+extends Node2D
+
+var coins: int = 5
+var debt: int = 300
+var time_remaining: float = 120.0
+
+# Multiple plate tracking on desk
+var desk_plates: Array[Sprite2D] = []
+var dragged_plate: Sprite2D = null
+var current_washing_plate: Sprite2D = null
+
+# Wash popup active states
+var is_washing: bool = false
+var plate_cleaned: bool = false
+var is_cracked: bool = false
+var scrub_progress: float = 0.0
+const MAX_SCRUB_PROGRESS: float = 250.0
+var last_mouse_pos: Vector2 = Vector2.ZERO
+
+# Phone event tracking
+var phone_triggered: bool = false
+var phone_accepted: bool = false
+var phone_anim_timer: float = 0.0
+
+# Node References matching exact scene tree
+@onready var background: Sprite2D = $Sprite2D
+@onready var coin_label: Label = $CoinLabel
+@onready var debt_label: Label = $DebtLabel
+@onready var timer_label: Label = $TimerLabel
+@onready var buy_plate_button: Button = $Button
+@onready var workspace_plate: Sprite2D = $workspace_plate
+@onready var bgm_player: AudioStreamPlayer2D = $AudioStreamPlayer2D
+
+# Phone Node & Children (Exact Types & Names from Scene Tree)
+@onready var phone: Sprite2D = $Phone
+@onready var phone_call: Sprite2D = $Phone/PhoneCall
+@onready var pickup_call: Sprite2D = $Phone/PickupCall
+@onready var user_c: Sprite2D = $Phone/UserC
+@onready var phone_c: Sprite2D = $Phone/PhoneC
+@onready var phone_l: Label = $Phone/PhoneL
+@onready var user_l: Label = $Phone/UserL
+@onready var accept_button: Button = $Phone/AcceptButton
+@onready var yes_l: Button = $Phone/yesL
+@onready var no_l: Button = $Phone/NoL
+@onready var invi_l: Sprite2D = $Phone/InviL
+@onready var invi_button: Button = $Phone/InviButton
+@onready var ring_player: AudioStreamPlayer2D = $Phone/Ring
+
+# WashPop_up Node & Children
+@onready var wash_popup: Sprite2D = $WashPop_up
+@onready var dirty_plate: Sprite2D = $WashPop_up/DirtyPlate
+@onready var scrubber_sprite: Sprite2D = $WashPop_up/ScrubberSprite
+@onready var close_button: Button = $WashPop_up/CloseButton
+@onready var clean_plate: Sprite2D = $WashPop_up/CleanPlate
+@onready var cracked_sprite: Sprite2D = $WashPop_up/CrackedSprite
+@onready var odds_label: Label = $WashPop_up/OddsLabel
+@onready var claim_button: TextureButton = $WashPop_up/ClaimButton
+
+func _ready() -> void:
+	# Initial popups and state setups
+	wash_popup.visible = false
+	scrubber_sprite.z_index = 100
+	scrubber_sprite.visible = false
+	workspace_plate.visible = false
+	
+	# Start background music automatically
+	if bgm_player and not bgm_player.playing:
+		bgm_player.play()
+	
+	# Baseline phone display: Phone is visible, PhoneCall active by default, others hidden initially
+	if phone: phone.visible = true
+	if phone_call: phone_call.visible = true
+	if pickup_call: pickup_call.visible = false
+	if user_c: user_c.visible = false
+	if phone_c: phone_c.visible = false
+	if phone_l: phone_l.visible = false
+	if user_l: user_l.visible = false
+	if accept_button: accept_button.visible = false
+	if yes_l: yes_l.visible = false
+	if no_l: no_l.visible = false
+	if invi_l: invi_l.visible = false
+	if invi_button: invi_button.visible = false
+	
+	# Safely connect Button Signals & Audio Signals
+	if buy_plate_button and not buy_plate_button.pressed.is_connected(_on_buy_plate_pressed):
+		buy_plate_button.pressed.connect(_on_buy_plate_pressed)
+	if close_button and not close_button.pressed.is_connected(_on_close_button_pressed):
+		close_button.pressed.connect(_on_close_button_pressed)
+	if claim_button and not claim_button.pressed.is_connected(_on_claim_button_pressed):
+		claim_button.pressed.connect(_on_claim_button_pressed)
+	if accept_button and not accept_button.pressed.is_connected(_on_accept_button_pressed):
+		accept_button.pressed.connect(_on_accept_button_pressed)
+	if ring_player and not ring_player.finished.is_connected(_on_ring_finished):
+		ring_player.finished.connect(_on_ring_finished)
+	
+	update_ui()
+
+func _process(delta: float) -> void:
+	if time_remaining > 0:
+		time_remaining -= delta
+		var minutes: int = int(time_remaining) / 60
+		var seconds: int = int(time_remaining) % 60
+		timer_label.text = "%02d:%02d" % [minutes, seconds]
+		
+		# Trigger ringing state when 1 minute or less remains and call hasn't been accepted yet
+		if time_remaining <= 60.0 and not phone_accepted:
+			if not phone_triggered:
+				phone_triggered = true
+				
+				# Stop background music and start phone ringing
+				if bgm_player and bgm_player.playing:
+					bgm_player.stop()
+				if ring_player and not ring_player.playing:
+					ring_player.play()
+				
+				if phone_call: phone_call.visible = false
+				if pickup_call: pickup_call.visible = true
+				if accept_button: accept_button.visible = true  # Make accept button available when ringing
+			
+			# Pulse/animate the pickup call sprite while ringing
+			phone_anim_timer += delta * 6.0
+			if pickup_call:
+				pickup_call.modulate.a = 0.5 + 0.5 * sin(phone_anim_timer)
+	else:
+		timer_label.text = "00:00"
+
+	# Right-click dragging desk plates
+	if dragged_plate and is_instance_valid(dragged_plate):
+		dragged_plate.global_position = get_global_mouse_position()
+
+	# Wash popup active scrubbing
+	if wash_popup.visible:
+		var current_mouse_pos = get_global_mouse_position()
+		scrubber_sprite.global_position = current_mouse_pos
+		var movement_delta = current_mouse_pos.distance_to(last_mouse_pos)
+		last_mouse_pos = current_mouse_pos
+		
+		if is_washing and not plate_cleaned:
+			if scrubber_sprite.global_position.distance_to(dirty_plate.global_position) < 80.0 and movement_delta > 0.5:
+				scrub_progress += movement_delta * 0.8
+				if current_washing_plate and current_washing_plate.has_meta("plate_image"):
+					var img: Image = current_washing_plate.get_meta("plate_image")
+					var tex: ImageTexture = current_washing_plate.get_meta("plate_texture")
+					var local_pos = dirty_plate.to_local(scrubber_sprite.global_position)
+					erase_circle_on_image(img, local_pos + (img.get_size() / 2.0), 14)
+					tex.update(img)
+					dirty_plate.texture = tex
+				
+				if scrub_progress >= MAX_SCRUB_PROGRESS:
+					finish_cleaning()
+
+func erase_circle_on_image(img: Image, center: Vector2, radius: int) -> void:
+	var img_size = img.get_size()
+	for x in range(max(0, int(center.x - radius)), min(img_size.x, int(center.x + radius))):
+		for y in range(max(0, int(center.y - radius)), min(img_size.y, int(center.y + radius))):
+			if Vector2(x, y).distance_to(center) <= radius:
+				img.set_pixel(x, y, Color(0, 0, 0, 0))
+
+func update_ui() -> void:
+	coin_label.text = str(coins)
+	debt_label.text = str(debt)
+
+# --- PHONE RINGING & ACCEPT LOGIC ---
+func _on_ring_finished() -> void:
+	# Automatically replay the ring sound in a loop as long as the phone is ringing and hasn't been accepted
+	if phone_triggered and not phone_accepted and ring_player:
+		ring_player.play()
+
+func _on_accept_button_pressed() -> void:
+	phone_accepted = true
+	
+	# Stop the ringing audio
+	if ring_player:
+		ring_player.stop()
+		
+	# Hide the accept button once clicked
+	if accept_button:
+		accept_button.visible = false
+		
+	# Reset transparency pulse on pickup call so it stays solid when answered
+	if pickup_call:
+		pickup_call.modulate.a = 1.0
+		
+	# Pop up PhoneC and display cleanly formatted multi-line dialogue on phone_l
+	if phone_c:
+		phone_c.visible = true
+	if phone_l:
+		phone_l.visible = true
+		phone_l.text = "Why scratch plates\nwhen you can scratch cards?\nAccept the invitation letter."
+
+# --- LEVEL 1 PLATE BUYING ---
+func _on_buy_plate_pressed() -> void:
+	# Prevent buying plates while phone conversation is active
+	if phone_accepted or wash_popup.visible:
+		return
+		
+	if coins >= 1:
+		coins -= 1
+		update_ui()
+		spawn_plate_instance()
+
+func spawn_plate_instance() -> void:
+	var new_plate = workspace_plate.duplicate() as Sprite2D
+	add_child(new_plate)
+	new_plate.visible = true
+	new_plate.global_position = get_viewport_rect().size / 2
+	new_plate.scale = Vector2(0.2, 0.2)
+	
+	if workspace_plate.texture:
+		var base_image = workspace_plate.texture.get_image()
+		if base_image:
+			var plate_img = base_image.duplicate() as Image
+			plate_img.convert(Image.FORMAT_RGBA8)
+			var plate_tex = ImageTexture.create_from_image(plate_img)
+			new_plate.set_meta("plate_image", plate_img)
+			new_plate.set_meta("plate_texture", plate_tex)
+			
+	new_plate.set_meta("scrub_progress", 0.0)
+	new_plate.set_meta("plate_cleaned", false)
+	new_plate.set_meta("is_cracked", (randf() * 100.0) > 90.0)
+	desk_plates.append(new_plate)
+
+# --- MOUSE INPUTS FOR DESK ---
+func _unhandled_input(event: InputEvent) -> void:
+	# Prevent interacting with desk plates while phone conversation is active
+	if phone_accepted:
+		return
+
+	if event is InputEventMouseButton and event.pressed:
+		var mouse_pos = get_global_mouse_position()
+		
+		if event.button_index == MOUSE_BUTTON_LEFT and not dragged_plate and not wash_popup.visible:
+			for plate in desk_plates:
+				if is_instance_valid(plate) and plate.visible:
+					if plate.get_rect().has_point(plate.to_local(mouse_pos)):
+						current_washing_plate = plate
+						plate.visible = false
+						
+						# Hide the phone while washing popup is active so it doesn't overlay
+						if phone: phone.visible = false
+						
+						wash_popup.visible = true
+						scrubber_sprite.visible = true
+						Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
+						last_mouse_pos = get_global_mouse_position()
+						
+						scrub_progress = plate.get_meta("scrub_progress")
+						plate_cleaned = plate.get_meta("plate_cleaned")
+						is_cracked = plate.get_meta("is_cracked")
+						is_washing = not plate_cleaned
+						
+						if plate.has_meta("plate_texture"):
+							dirty_plate.texture = plate.get_meta("plate_texture")
+							
+						if plate_cleaned:
+							if dirty_plate: dirty_plate.visible = false
+							if is_cracked:
+								if clean_plate: clean_plate.visible = false
+								if cracked_sprite: cracked_sprite.visible = true
+							else:
+								if clean_plate: clean_plate.visible = true
+								if cracked_sprite: cracked_sprite.visible = false
+						else:
+							if dirty_plate: dirty_plate.visible = true
+							if clean_plate: clean_plate.visible = false
+							if cracked_sprite: cracked_sprite.visible = false
+							
+						if claim_button: claim_button.visible = true
+						if odds_label: odds_label.text = "90% Chance; +10 Coins\n10% Chance; -20 Coins"
+						
+						for p in desk_plates:
+							if is_instance_valid(p) and p != current_washing_plate:
+								p.visible = false
+						break
+
+		elif event.button_index == MOUSE_BUTTON_RIGHT and not wash_popup.visible:
+			if dragged_plate:
+				dragged_plate = null
+			else:
+				for plate in desk_plates:
+					if is_instance_valid(plate) and plate.visible:
+						if plate.get_rect().has_point(plate.to_local(mouse_pos)):
+							dragged_plate = plate
+							break
+
+func finish_cleaning() -> void:
+	plate_cleaned = true
+	is_washing = false
+	if dirty_plate: dirty_plate.visible = false
+	if is_cracked:
+		if clean_plate: clean_plate.visible = false
+		if cracked_sprite: cracked_sprite.visible = true
+	else:
+		if clean_plate: clean_plate.visible = true
+		if cracked_sprite: cracked_sprite.visible = false
+
+func _on_claim_button_pressed() -> void:
+	if not plate_cleaned:
+		finish_cleaning()
+		
+	if is_cracked:
+		coins -= 20
+	else:
+		coins += 10
+	update_ui()
+	
+	if current_washing_plate and is_instance_valid(current_washing_plate):
+		desk_plates.erase(current_washing_plate)
+		current_washing_plate.queue_free()
+	current_washing_plate = null
+	close_wash_popup()
+
+func _on_close_button_pressed() -> void:
+	if current_washing_plate and is_instance_valid(current_washing_plate):
+		current_washing_plate.set_meta("scrub_progress", scrub_progress)
+		current_washing_plate.set_meta("plate_cleaned", plate_cleaned)
+		current_washing_plate.set_meta("plate_texture", dirty_plate.texture)
+		current_washing_plate.visible = true
+	current_washing_plate = null
+	close_wash_popup()
+
+func close_wash_popup() -> void:
+	wash_popup.visible = false
+	scrubber_sprite.visible = false
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	
+	# Restore phone visibility when closing wash popup (if phone call hasn't been answered/hidden)
+	if phone and not phone_accepted: 
+		phone.visible = true
+	
+	for p in desk_plates:
+		if is_instance_valid(p):
+			p.visible = true
