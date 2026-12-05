@@ -20,6 +20,7 @@ var last_mouse_pos: Vector2 = Vector2.ZERO
 # Phone event tracking
 var phone_triggered: bool = false
 var phone_accepted: bool = false
+var phone_resolved: bool = false
 var phone_anim_timer: float = 0.0
 
 # Node References matching exact scene tree
@@ -56,6 +57,10 @@ var phone_anim_timer: float = 0.0
 @onready var odds_label: Label = $WashPop_up/OddsLabel
 @onready var claim_button: TextureButton = $WashPop_up/ClaimButton
 
+# LuckyDraw Node & Children (Adjust path if placed elsewhere in your scene tree)
+@onready var lucky_draw: Sprite2D = $LuckyDraw
+@onready var lucky_draw_card: Sprite2D = $LuckyDraw/Card  # Adjust child name if different in your tree
+
 func _ready() -> void:
 	# Initial popups and state setups
 	wash_popup.visible = false
@@ -63,9 +68,15 @@ func _ready() -> void:
 	scrubber_sprite.visible = false
 	workspace_plate.visible = false
 	
-	# Start background music automatically
-	if bgm_player and not bgm_player.playing:
-		bgm_player.play()
+	if lucky_draw: lucky_draw.visible = false
+	if lucky_draw_card: lucky_draw_card.visible = false
+	
+	# Start background music automatically and connect finished signal for infinite looping
+	if bgm_player:
+		if not bgm_player.finished.is_connected(_on_bgm_finished):
+			bgm_player.finished.connect(_on_bgm_finished)
+		if not bgm_player.playing:
+			bgm_player.play()
 	
 	# Baseline phone display: Phone is visible, PhoneCall active by default, others hidden initially
 	if phone: phone.visible = true
@@ -92,6 +103,12 @@ func _ready() -> void:
 		accept_button.pressed.connect(_on_accept_button_pressed)
 	if ring_player and not ring_player.finished.is_connected(_on_ring_finished):
 		ring_player.finished.connect(_on_ring_finished)
+	if yes_l and not yes_l.pressed.is_connected(_on_yes_button_pressed):
+		yes_l.pressed.connect(_on_yes_button_pressed)
+	if no_l and not no_l.pressed.is_connected(_on_no_button_pressed):
+		no_l.pressed.connect(_on_no_button_pressed)
+	if invi_button and not invi_button.pressed.is_connected(_on_invi_button_pressed):
+		invi_button.pressed.connect(_on_invi_button_pressed)
 	
 	update_ui()
 
@@ -102,8 +119,8 @@ func _process(delta: float) -> void:
 		var seconds: int = int(time_remaining) % 60
 		timer_label.text = "%02d:%02d" % [minutes, seconds]
 		
-		# Trigger ringing state when 1 minute or less remains and call hasn't been accepted yet
-		if time_remaining <= 60.0 and not phone_accepted:
+		# Trigger ringing state when 1 minute or less remains and call hasn't been accepted or resolved yet
+		if time_remaining <= 60.0 and not phone_accepted and not phone_resolved:
 			if not phone_triggered:
 				phone_triggered = true
 				
@@ -115,7 +132,7 @@ func _process(delta: float) -> void:
 				
 				if phone_call: phone_call.visible = false
 				if pickup_call: pickup_call.visible = true
-				if accept_button: accept_button.visible = true  # Make accept button available when ringing
+				if accept_button: accept_button.visible = true
 			
 			# Pulse/animate the pickup call sprite while ringing
 			phone_anim_timer += delta * 6.0
@@ -160,38 +177,125 @@ func update_ui() -> void:
 	coin_label.text = str(coins)
 	debt_label.text = str(debt)
 
+# --- AUDIO LOOP HANDLERS ---
+func _on_bgm_finished() -> void:
+	if bgm_player:
+		bgm_player.play()
+
 # --- PHONE RINGING & ACCEPT LOGIC ---
 func _on_ring_finished() -> void:
-	# Automatically replay the ring sound in a loop as long as the phone is ringing and hasn't been accepted
-	if phone_triggered and not phone_accepted and ring_player:
+	if phone_triggered and not phone_accepted and not phone_resolved and ring_player:
 		ring_player.play()
 
 func _on_accept_button_pressed() -> void:
+	if phone_accepted or not phone_triggered or phone_resolved:
+		return
+		
 	phone_accepted = true
 	
-	# Stop the ringing audio
 	if ring_player:
+		if ring_player.finished.is_connected(_on_ring_finished):
+			ring_player.finished.disconnect(_on_ring_finished)
 		ring_player.stop()
+		ring_player.stream = null
 		
-	# Hide the accept button once clicked
 	if accept_button:
 		accept_button.visible = false
 		
-	# Reset transparency pulse on pickup call so it stays solid when answered
 	if pickup_call:
 		pickup_call.modulate.a = 1.0
 		
-	# Pop up PhoneC and display cleanly formatted multi-line dialogue on phone_l
 	if phone_c:
 		phone_c.visible = true
 	if phone_l:
 		phone_l.visible = true
 		phone_l.text = "Why scratch plates\nwhen you can scratch cards?\nAccept the invitation letter."
+		
+	for p in desk_plates:
+		if is_instance_valid(p):
+			p.visible = false
+			
+	await get_tree().create_timer(2.5).timeout
+	
+	if phone_accepted and not phone_resolved:
+		if user_c:
+			user_c.visible = true
+		if user_l:
+			user_l.visible = true
+			user_l.text = "Yes\nNo"
+		if yes_l:
+			yes_l.visible = true
+		if no_l:
+			no_l.visible = true
+
+# --- PHONE CHOICE BUTTON HANDLERS ---
+func _on_no_button_pressed() -> void:
+	phone_accepted = false
+	phone_triggered = false
+	phone_resolved = true
+	
+	if ring_player:
+		if ring_player.finished.is_connected(_on_ring_finished):
+			ring_player.finished.disconnect(_on_ring_finished)
+		ring_player.stop()
+		ring_player.stream = null
+	
+	if accept_button: accept_button.visible = false
+	if phone_call: phone_call.visible = false
+	if pickup_call: pickup_call.visible = false
+	if phone_c: phone_c.visible = false
+	if user_c: user_c.visible = false
+	if phone_l: phone_l.visible = false
+	if user_l: user_l.visible = false
+	if yes_l: yes_l.visible = false
+	if no_l: no_l.visible = false
+	if phone: phone.visible = false
+	
+	for p in desk_plates:
+		if is_instance_valid(p):
+			p.visible = true
+			
+	if bgm_player and not bgm_player.playing:
+		bgm_player.play()
+
+func _on_yes_button_pressed() -> void:
+	phone_resolved = true
+	
+	if ring_player:
+		if ring_player.finished.is_connected(_on_ring_finished):
+			ring_player.finished.disconnect(_on_ring_finished)
+		ring_player.stop()
+		ring_player.stream = null
+		
+	if accept_button: accept_button.visible = false
+	if phone_call: phone_call.visible = false
+	if pickup_call: pickup_call.visible = false
+	if phone_c: phone_c.visible = false
+	if user_c: user_c.visible = false
+	if phone_l: phone_l.visible = false
+	if user_l: user_l.visible = false
+	if yes_l: yes_l.visible = false
+	if no_l: no_l.visible = false
+	
+	if invi_l:
+		invi_l.visible = true
+	if invi_button:
+		invi_button.visible = true
+
+func _on_invi_button_pressed() -> void:
+	# Hide the invitation letter elements
+	if invi_l: invi_l.visible = false
+	if invi_button: invi_button.visible = false
+	
+	# Open the LuckyDraw popup and open/reveal the scratch card inside it
+	if lucky_draw:
+		lucky_draw.visible = true
+	if lucky_draw_card:
+		lucky_draw_card.visible = true
 
 # --- LEVEL 1 PLATE BUYING ---
 func _on_buy_plate_pressed() -> void:
-	# Prevent buying plates while phone conversation is active
-	if phone_accepted or wash_popup.visible:
+	if phone_accepted or wash_popup.visible or phone_resolved:
 		return
 		
 	if coins >= 1:
@@ -222,7 +326,6 @@ func spawn_plate_instance() -> void:
 
 # --- MOUSE INPUTS FOR DESK ---
 func _unhandled_input(event: InputEvent) -> void:
-	# Prevent interacting with desk plates while phone conversation is active
 	if phone_accepted:
 		return
 
@@ -236,8 +339,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						current_washing_plate = plate
 						plate.visible = false
 						
-						# Hide the phone while washing popup is active so it doesn't overlay
-						if phone: phone.visible = false
+						if phone and not phone_accepted: phone.visible = false
 						
 						wash_popup.visible = true
 						scrubber_sprite.visible = true
@@ -324,8 +426,7 @@ func close_wash_popup() -> void:
 	scrubber_sprite.visible = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	
-	# Restore phone visibility when closing wash popup (if phone call hasn't been answered/hidden)
-	if phone and not phone_accepted: 
+	if phone and not phone_accepted and not phone_resolved: 
 		phone.visible = true
 	
 	for p in desk_plates:

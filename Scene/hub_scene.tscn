@@ -139,7 +139,6 @@ visible = false
 texture = ExtResource("4_a7d4n")
 
 [node name="Phone" type="Sprite2D" parent="." unique_id=1356603890]
-visible = false
 
 [node name="PhoneCall" type="Sprite2D" parent="Phone" unique_id=1694902275]
 position = Vector2(279, 151)
@@ -166,7 +165,7 @@ offset_left = 148.0
 offset_top = 31.0
 offset_right = 229.0
 offset_bottom = 77.0
-theme_override_font_sizes/font_size = 4
+theme_override_font_sizes/font_size = 8
 
 [node name="UserL" type="Label" parent="Phone" unique_id=1638060137]
 modulate = Color(0, 0, 0, 1)
@@ -174,7 +173,7 @@ offset_left = 62.0
 offset_top = 133.0
 offset_right = 169.0
 offset_bottom = 156.0
-theme_override_font_sizes/font_size = 4
+theme_override_font_sizes/font_size = 8
 
 [node name="AcceptButton" type="Button" parent="Phone" unique_id=1586086520]
 modulate = Color(1, 1, 1, 0)
@@ -184,30 +183,28 @@ offset_right = 319.0
 offset_bottom = 176.0
 
 [node name="yesL" type="Button" parent="Phone" unique_id=1640921554]
-modulate = Color(1, 1, 1, 0)
-offset_left = 73.0
-offset_top = 134.0
-offset_right = 112.0
+offset_left = 60.0
+offset_top = 132.0
+offset_right = 134.0
 offset_bottom = 145.0
 
 [node name="NoL" type="Button" parent="Phone" unique_id=631311027]
-modulate = Color(1, 1, 1, 0)
-offset_left = 72.0
-offset_top = 147.0
-offset_right = 112.0
-offset_bottom = 158.0
+offset_left = 61.0
+offset_top = 149.0
+offset_right = 161.0
+offset_bottom = 160.0
 
 [node name="InviL" type="Sprite2D" parent="Phone" unique_id=508304924]
-position = Vector2(173, 103)
-scale = Vector2(1.96, 1.8522727)
+position = Vector2(171, 89.50001)
+scale = Vector2(3.48, 3.0227273)
 texture = ExtResource("14_a7d4n")
 
 [node name="InviButton" type="Button" parent="Phone" unique_id=1860145555]
 modulate = Color(1, 1, 1, 0)
-offset_left = 126.0
-offset_top = 62.0
-offset_right = 220.0
-offset_bottom = 142.0
+offset_left = 88.0
+offset_top = 23.0
+offset_right = 257.0
+offset_bottom = 154.0
 
 [node name="Ring" type="AudioStreamPlayer2D" parent="Phone" unique_id=2135172409]
 stream = ExtResource("15_bcncu")
@@ -452,8 +449,8 @@ stream = ExtResource("46_l3y0e")
 [connection signal="pressed" from="WashPop_up/CloseButton" to="." method="_on_close_button_pressed"]
 [connection signal="pressed" from="Phone/AcceptButton" to="." method="_on_accept_button_pressed"]
 [connection signal="pressed" from="Phone/yesL" to="." method="_on_yes_l_pressed"]
-[connection signal="pressed" from="Phone/NoL" to="." method="_on_no_l_pressed"]
 [connection signal="pressed" from="Phone/NoL" to="." method="_on_no_pressed"]
+[connection signal="pressed" from="Phone/NoL" to="." method="_on_no_l_pressed"]
 [connection signal="pressed" from="Phone/InviButton" to="." method="_on_invi_button_pressed"]
 [connection signal="finished" from="Phone/Ring" to="." method="_on_ring_finished"]
 [connection signal="pressed" from="Debt/yes" to="." method="_on_yes_pressed"]
@@ -461,3 +458,4 @@ stream = ExtResource("46_l3y0e")
 [connection signal="pressed" from="LuckyDraw/ClaimButton" to="." method="_on_claim_button_pressed"]
 [connection signal="pressed" from="Level2/Ticket" to="." method="_on_ticket_pressed"]
 [connection signal="pressed" from="Level2/Plate" to="." method="_on_plate_pressed"]
+[connection signal="finished" from="AudioStreamPlayer2D" to="." method="_on_audio_stream_player_2d_finished"]
